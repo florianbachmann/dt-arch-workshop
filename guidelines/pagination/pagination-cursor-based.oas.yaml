@@ -1,0 +1,101 @@
+openapi: 3.0.3
+
+info:
+  title: Example for Cursor-Based Pagination
+  description: >
+    This is an excerpt from an API Specification to demonstrate how
+    cursor-based pagination-related elements should be specified.
+  version: 1.0.0
+  contact:
+    name: The G-API Core Team
+    email: api@telekom.de
+    url: https://developer.telekom.de/docs/src/api_standards_conventions/
+  x-api-category: G-API
+
+externalDocs:
+  description: 'Technical Use case on cursor-based pagination'
+  url: 'https://developer.telekom.de/docs/src/api_standards_conventions/80-technical/pagination/cursor-based-paging/'
+
+paths:
+  /myResource:
+    get:
+      tags:
+        - 'myResource'
+      summary: 'Find a paginated list of myResource objects'
+      description: 'This operation finds the lists of myResource objects matching the query parameters, applying cursor-based pagination.'
+      operationId: 'listMyResource'
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: 'OK'
+          headers:
+            X-Result-Count:
+              $ref: '#/components/headers/XResultCount'
+          content:
+            'application/json':
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MyResource'
+                  _links:
+                    $ref: '#/components/schemas/Links'
+        # ...
+components:
+  schemas:
+    MyResource:
+      description: Definition of the structure of MyResource objects
+      # ... # definition of the actual resource
+    Links:
+      description: HATEOAS links for pagination
+      type: 'object'
+      properties:
+        # note that all URIs must be relative to the API, see the ["no absolute URI" guideline](../60-security/no-absolute-urls/documentation.md).
+        self:
+          type: 'string'
+          format: uri-reference
+          description: 'the URI for the current page for requested pagination'
+        next:
+          type: 'string'
+          format: uri-reference
+          description: 'the URI for the next page for requested pagination, based on the requested limit value'
+      required:
+        - self
+        - next
+  headers:
+    XResultCount:
+      description: 'Actual number of items returned in the response body for this page.'
+      schema:
+        type: 'integer'
+        minimum: 0
+        maximum: ... # the maximum page size
+  parameters:
+    Cursor:
+      name: cursor
+      description: 'opaque cursor to iterate through the sequence of pages'
+      in: 'query'
+      required: false
+      schema:
+        type: string
+    Limit:
+      name: limit
+      description: 'page size requested by the consumer; must not be larger than the maximal page size'
+      in: 'query'
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: ... # the maximum page size
+        default: ... # the default page size
+    Sort:
+      name: sort
+      description: 'list of fields to be used for sorting'
+      in: 'query'
+      required: true
+      schema:
+        type: string

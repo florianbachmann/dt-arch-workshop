@@ -1,0 +1,59 @@
+openapi: 3.0.3
+
+info:
+  title: Example for status code 422 Unprocessable Content
+  description: >
+    This is an example for the specification
+    of the Unprocessable Content status code.
+  version: 1.0.0
+  contact:
+    name: The G-API Core Team
+    email: api@telekom.de
+    url: https://developer.telekom.de/docs/src/api_standards_conventions/
+  x-api-category: G-API
+
+externalDocs:
+  description: 'Guidelines that defines when and how the status code 422 Unprocessble Content must be used'
+  url: https://developer.telekom.de/docs/src/api_standards_conventions/90-http-details/http-statuscode/422/
+
+paths:
+  /myResource:
+    patch:
+      # ...
+      responses:
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '422':
+          $ref: '#/components/responses/422UnprocessableContent'
+    post:
+      # ...
+      responses:
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '422':
+          $ref: '#/components/responses/422UnprocessableContent'
+components:
+  responses:
+    '400BadRequest':
+      #...
+    '409Conflict':
+      #...
+    '422UnprocessableContent':
+      description: 'Unprocessable Content'
+      headers:
+        RateLimit-Limit:
+          $ref: '#/components/headers/RateLimit-Limit'
+        RateLimit-Reset:
+          $ref: '#/components/headers/RateLimit-Reset'
+        RateLimit-Remaining:
+          $ref: '#/components/headers/RateLimit-Remaining'
+        X-Business-Context:
+          $ref: '#/components/headers/X-Business-Context'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,169 @@
+openapi: 3.0.3
+
+info:
+  title: Example for Offset-Based Pagination
+  description: >
+    This is an excerpt from an API Specification to demonstrate
+    how offset-based pagination-related elements should be specified.
+  version: 1.0.0
+  contact:
+    name: The G-API Core Team
+    email: api@telekom.de
+    url: https://developer.telekom.de/docs/src/api_standards_conventions/
+  x-api-category: G-API
+
+externalDocs:
+  description: 'Technical Use case on offset-based pagination'
+  url: 'https://developer.telekom.de/docs/src/api_standards_conventions/80-technical/pagination/index.md/#offset-based-paging'
+
+paths:
+  /myResource:
+    get:
+      tags:
+        - 'myResource'
+      summary: 'Find a paginated list of myResource objects'
+      description: 'This operation finds the lists of myResource objects matching the query parameters, applying offset-based pagination.'
+      operationId: 'listMyResource'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: 'OK'
+          headers:
+            X-Total-Count:
+              $ref: '#/components/headers/XTotalCount'
+            X-Result-Count:
+              $ref: '#/components/headers/XResultCount'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MyResource'
+                  paging:
+                    $ref: '#/components/schemas/Paging'
+                  _links:
+                    $ref: '#/components/schemas/Links'
+        '400':
+          description: 'OK'
+        '500':
+          description: 'OK'
+components:
+  schemas:
+    MyResource:
+    # ... # definition of the actual resource
+    Paging:
+      description: 'Pagination information'
+      type: 'object'
+      properties:
+        total:
+          description: 'total number of result objects matching the search parameters'
+          type: 'integer'
+          minimum: 0
+        page:
+          description: 'number of the current page, based on the requested limit value'
+          type: 'integer'
+          minimum: 1
+        last_page:
+          description: 'number of the last page, based on the requested limit value'
+          type: 'integer'
+          minimum: 1
+      required:
+        - total
+        - page
+        - last_page
+    Links:
+      description: HATEOAS links for pagination
+      type: 'object'
+      properties:
+        # note that all URIs must be relative to the API, see the ["no absolute URI" guideline](../60-security/no-absolute-urls/documentation.md).
+        first:
+          type: 'string'
+          format: uri-reference
+          description: 'the URI of the first page for requested pagination'
+        prev:
+          type: 'string'
+          format: uri-reference
+          description: 'the URI for the previous page for requested pagination, based on the requested limit value'
+        self:
+          type: 'string'
+          format: uri-reference
+          description: 'the URI for the current page for requested pagination'
+        next:
+          type: 'string'
+          format: uri-reference
+          description: 'the URI for the next page for requested pagination, based on the requested limit value'
+        last:
+          type: 'string'
+          format: uri-reference
+          description: 'the URI for the last page for requested pagination, based on the requested limit value'
+      required:
+        - first
+        - self
+        - last
+  headers:
+    XTotalCount:
+      description: 'Total number of items matching criteria.'
+      schema:
+        type: 'integer'
+        minimum: 0
+    XResultCount:
+      description: 'Actual number of items returned in the response body for this page.'
+      schema:
+        type: 'integer'
+        minimum: 0
+        maximum: ... # the maximum page size
+  parameters:
+    Offset:
+      name: offset
+      description: '0-based number of the first returned object in the found list'
+      in: 'query'
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Limit:
+      name: limit
+      description: 'page size requested by the consumer; must not be larger than the maximal page size'
+      in: 'query'
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: ... # the maximum page size
+        default: ... # the default page size
+    Sort:
+      name: sort
+      description: 'list of fields as String to be used for sorting'
+      in: 'query'
+      required: false # If "required: false" then define a default!
+      schema:
+        type: string
+        default: '+id' # If "required: true" then do not define a default!
+    SortRequiredDef:
+      name: sortRequiredDef
+      description: 'list of fields as String to be used for sorting'
+      in: 'query'
+      required: true # If "required: true" then do not define a default!
+      schema:
+        type: string
+    SortOtherDef:
+      name: sortOtherDef # definition of sort parameter as array with required: false and a default value
+      in: 'query'
+      required: false
+      description: 'The following sortings are supported: +/-fieldOne, +/-fieldTwo, +/-fieldThree, ... (the default), ..., ...'
+      schema:
+        type: array
+        items:
+          type: string
+          maxLength: 36 # depends on the length of the names of the defined fields…
+          pattern: '^[+-]?(([a-z][a-zA-Z0-9]*\.)*((@(type|baseType|schemaLocation|valueSchemaLocation|referredType))|([a-z][a-zA-Z0-9]*)))$'
+        maxItems: 4
+        default:
+          - '+fieldOne'
+          - '-fieldThree'

@@ -1,0 +1,74 @@
+openapi: 3.0.3
+
+info:
+  title: Example for Time-Based Pagination
+  description: >
+    This is an excerpt from an API Specification to demonstrate
+    how time-based pagination-related elements should be specified.
+  version: 1.0.0
+  contact:
+    name: The G-API Core Team
+    email: api@telekom.de
+    url: https://developer.telekom.de/docs/src/api_standards_conventions/
+  x-api-category: G-API
+
+externalDocs:
+  description: 'Technical Use case on time-based pagination'
+  url: 'https://developer.telekom.de/docs/src/api_standards_conventions/80-technical/pagination/time-based-paging/'
+
+paths:
+  /myResource:
+    get:
+      tags:
+        - 'myResource'
+      summary: 'Find a paginated list of myResource objects'
+      description: 'This operation finds the lists of myResource objects matching the query parameters, applying time-based pagination.'
+      operationId: 'listMyResource'
+      parameters:
+        - $ref: '#/components/parameters/TOffset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: 'OK'
+          headers:
+            X-Result-Count:
+              $ref: '#/components/headers/XResultCount'
+          content:
+            'application/json':
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MyResource'
+        #...
+components:
+  schemas:
+    MyResource: ... # definition of the actual resource; MUST contain a timestamp property of type string with date or date-time format
+  headers:
+    XResultCount:
+      description: 'Actual number of items returned in the response body for this page.'
+      schema:
+        type: 'integer'
+        minimum: 0
+        maximum: ... # the maximum page size
+  parameters:
+    TOffset:
+      name: 'toffset'
+      description: 'timestamp for paging'
+      in: 'query'
+      required: true
+      schema:
+        type: string
+        format: date-time
+    Limit:
+      name: 'limit'
+      description: 'page size requested by the consumer; must not be larger than the maximal page size'
+      in: 'query'
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: ... # the maximum page size
+        default: ... # the default page size

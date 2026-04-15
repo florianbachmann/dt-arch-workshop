@@ -1,0 +1,23 @@
+@startuml
+participant Client
+participant Server
+
+Client --> Server ++ : GET ../exampleResource?<search criteria>&sort=<list of sort fields>&limit=10
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 10\n{\n  "items":\n  [\n    { ... }, <color:grey>// #0</color>\n    ...\n    { ... }  <color:grey>// #9\n  ],\n  "_links":\n  {\n    "self":  "1374004777531007833",\n    "next":  "2357859690745678238"\n  }\n}
+
+|||
+
+Client --> Server ++ : GET ../exampleResource?cursor=2357859690745678238&limit=10 <color:grey>// cursor encodes query, sort and current position</color>
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 10\n{\n  "items":\n  [\n    { ... }, <color:grey>// #10</color>\n    ...\n    { ... }  <color:grey>// #19\n  ],\n\n  "_links":\n  {\n    "self":  "2357859690745678238",\n    "next":  "3956940097789678966"\n  }\n}
+
+|||
+...looping through all pages...
+|||
+
+Client --> Server ++ : GET ../exampleResource?cursor=48987898759357z8995&limit=10 <color:grey>// cursor encodes query, sort and current position</color>
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 5\n{\n  "items":\n  [\n    { ... }, <color:grey>// #40</color>\n    ...\n    { ... }  <color:grey>// #44\n  ],\n  "_links":\n  {\n    "self":  "48987898759357z8995"\n     <color:grey>// NOTE: no "next" for last page</color>\n  }\n}
+
+@enduml

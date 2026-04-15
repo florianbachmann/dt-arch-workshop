@@ -1,0 +1,11 @@
+{
+  "code": "1234",
+  "reason": "Required parameters are missing or contain invalid values.",
+  "type": "https://api.telekom.de/productOrdering/v4/error/1234",
+  "title": "Required parameters are missing or contain invalid values.",
+  "status": "400",
+  "detail": "missing parmeters 'length', 'width'; invalid value 'depth'='-1'",
+  "instance": "/productOrdering/v4/productOrder/123456",
+  "@type": "ErrorTMF",
+  "@baseType": "Error"
+}

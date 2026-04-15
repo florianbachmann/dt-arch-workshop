@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info:
+  title: Customer Notification Preferences API
+  version: 1.0.0
+  description: |
+    Manages a customer's notification channel preferences (email, SMS, push).
+    Lab 3 input — a "new spec arrives at the ARB" scenario.
+servers:
+  - url: https://api.telekom.de/notification-preferences/v1
+tags:
+  - name: preferences
+paths:
+  /preferences:
+    get:
+      tags: [preferences]
+      summary: List notification preferences for the current customer
+      operationId: listPreferences
+      responses:
+        '200':
+          description: List of preferences
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationPreference'
+    post:
+      tags: [preferences]
+      summary: Create a notification preference
+      operationId: createPreference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreference'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: string
+  /preferences/{id}:
+    get:
+      tags: [preferences]
+      summary: Get a single preference
+      operationId: getPreference
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+components:
+  schemas:
+    NotificationPreference:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        channel:
+          type: string
+          enum: [email, sms, push]
+        enabled:
+          type: boolean
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+    Metadata: {}

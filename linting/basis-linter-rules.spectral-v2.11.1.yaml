@@ -1,0 +1,1448 @@
+# (C) 2025 Deutsche Telekom IT GmbH
+# Author: G-API-Management (api@telekom.de)
+# Build API-Ruleset: 2.11.1  (raoul.piechatzek@telekom.de <raoul.piechatzek@telekom.de>) at 2025-12-09T06:43:47Z Contact api@telekom.de
+#  (Commit b40e6b06)
+# Based on Config file: config-basis-linter-rules.spectral.yaml
+# Basis Config file
+# No Comments about Basis Config file.
+documentationUrl: >-
+  https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/api-linting/
+extends:
+  - spectral:oas
+formats:
+  - oas2
+  - oas3
+functions: []
+functionsDir: ''
+rules:
+  contact-properties: warn
+  oas2-schema: error
+  oas3-schema: error
+  oas2-valid-definition-example: warn
+  oas2-valid-parameter-example: warn
+  oas2-valid-response-example: warn
+  oas2-valid-response-schema-example: warn
+  oas3-examples-value-or-externalValue: warn
+  oas3-valid-header-schema-example: warn
+  oas3-valid-oas-content-example: warn
+  oas3-valid-oas-header-example: warn
+  oas3-valid-oas-parameter-example: warn
+  oas3-valid-parameter-schema-example: warn
+  oas3-valid-schema-example: warn
+  tag-description: hint
+  operation-tags: hint
+  operation-tag-defined: hint
+  operation-singular-tag: hint
+  openapi-tags-alphabetical: hint
+  openapi-tags-uniqueness: warn
+  openapi-tags: hint
+  oas2-api-host: warn
+  oas2-api-schemes: warn
+  oas2-host-not-example: warn
+  oas2-host-trailing-slash: warn
+  oas3-server-trailing-slash: warn
+  oas3-server-not-example.com: warn
+  oas3-api-servers: warn
+  oas2-operation-security-defined: error
+  oas3-operation-security-defined: error
+  no-$ref-siblings: warn
+  typed-enum: error
+  oas2-oneOf: error
+  oas2-anyOf: error
+  oas2-unused-definition: warn
+  oas3-unused-component: warn
+  no-script-tags-in-markdown: error
+  no-eval-in-markdown: error
+  path-declarations-must-exist: error
+  path-keys-no-trailing-slash: warn
+  path-not-include-query: warn
+  path-params: error
+  oas3-parameter-description: warn
+  operation-description: warn
+  oas2-parameter-description: warn
+  operation-operationId-valid-in-url: warn
+  operation-operationId: error
+  operation-operationId-unique: error
+  operation-parameters: warn
+  info-contact: error
+  info-description: error
+  operation-success-response: error
+  oas2-operation-formData-consume-check: 'off'
+  duplicated-entry-in-enum: warn
+  info-license: 'off'
+  license-url: 'off'
+  oas2-discriminator: warn
+  oas2-valid-media-example: warn
+  oas3-valid-media-example: warn
+  anyType-definition-found:
+    description: >-
+      ANY type found. Do NOT define and use the ANY type! The ANY type is
+      forbidden to use!  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/models/any-type
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.components.schemas
+      - $.definitions
+    then:
+      - field: Any.type
+        function: pattern
+        functionOptions:
+          notMatch: ^object
+  data-date-format:
+    description: >-
+      Date, Date-Time and Time fields must be of OAS format `date`, `date-time`
+      or `time` compliant to RFC3339.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given:
+      - >-
+        $.definitions.*.properties[?(@property.match(/(^(([dD]ateOf)|([a-zA-Z]*DateOf))|[D][aA][tT][eE]\b)/)
+        && @.type === 'string')]
+      - >-
+        $.definitions.*.properties[?(@property.match(/(^(([tT]imeOf)|([a-zA-Z]*TimeOf))|[T][iI][mM][eE]\b)/)
+        && @.type === 'string')]
+      - >-
+        $.components.*.*.properties[?(@property.match(/(^(([dD]ateOf)|([a-zA-Z]*DateOf))|[D][aA][tT][eE]\b)/)
+        && @.type === 'string')]
+      - >-
+        $.components.*.*.properties[?(@property.match(/(^(([tT]imeOf)|([a-zA-Z]*TimeOf))|[T][iI][mM][eE]\b)/)
+        && @.type === 'string')]
+    then:
+      - field: format
+        function: truthy
+      - field: format
+        function: pattern
+        functionOptions:
+          match: date-time|date|time
+  info-contact-email-name:
+    description: >-
+      Object 'info.contact' MUST have 'email' (with regular email format).
+      Property 'url' and 'name' COULD be used also.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $.info.contact
+    then:
+      - field: email
+        function: truthy
+      - field: email
+        function: pattern
+        functionOptions:
+          match: ^([A-Za-z0-9._%+-]{3,})+@([A-Za-z0-9.-]{3,})+\.[A-Za-z]{2,3}$
+  info-version:
+    description: >-
+      Info `version` MUST be in strict SemVer format: MAJOR.MINOR.PATCH, all
+      parts non-negative integers.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $
+    then:
+      field: info.version
+      function: pattern
+      functionOptions:
+        match: (^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$)
+  info-title:
+    description: >-
+      Info `title` MUST be defined with at most 48 characters and no
+      punctuations. The title is the API's name displayed in the API Catalog.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $
+    then:
+      - field: info.title
+        function: truthy
+      - field: info.title
+        function: length
+        functionOptions:
+          max: 48
+      - field: summary
+        function: pattern
+        functionOptions:
+          notMatch: \.
+  info-description-format:
+    description: >-
+      Info `description` MUST be defined with at least 64 characters. The first
+      384 characters are shown on the API Catalog main page, the rest only on
+      the API`s detail page.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $
+    then:
+      - field: info.description
+        function: truthy
+      - field: info.description
+        function: length
+        functionOptions:
+          min: 64
+  info-x-api-category-deprecated:
+    description: >-
+      Old values like ENTEPRISE or SYSTEM (or similar notations) are prohibited
+      for 'info.x-api-category'!
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $
+    then:
+      - field: info.x-api-category
+        function: pattern
+        functionOptions:
+          notMatch: ^SYSTEM|^ENTERPRISE|^enterprise|^systems|^Enterprise|^System
+  info-x-standard-reference-id:
+    description: >-
+      BLOCKING in Q1/2026: Please provide info (info.x-standard-reference &
+      info.x-standard-reference.id) on which standard API your API is based,
+      e.g. id=TMF622 incl. version in SemVer format: MAJOR.MINOR.PATCH or NONE.
+      If the API is not standard-based, use `NONE` for id and version instead. 
+      You can also use other standards like SCIM2|CAMARA|MEF|IETF|GSMA|3GPP.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+      - oas3
+    given: $.info
+    then:
+      - field: x-standard-reference
+        function: truthy
+      - field: x-standard-reference.id
+        function: truthy
+      - field: x-standard-reference.id
+        function: pattern
+        functionOptions:
+          match: (^(TMF\d{3}|SCIM2|CAMARA|MEF|IETF|GSMA|3GPP|NONE)$)
+  info-x-standard-reference-version:
+    description: >-
+      Missing or wrong version format (SemVer): MAJOR.MINOR.PATCH or NONE on
+      which standard API your API is based. If the Standard has no version, use
+      `NONE` for version instead.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+      - oas3
+    given: $.info.x-standard-reference
+    then:
+      - field: version
+        function: truthy
+      - field: version
+        function: pattern
+        functionOptions:
+          match: (^((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)|NONE)$)
+  info-x-application-schema:
+    description: >-
+      Info `x-application` SHOULD be defined as a String with minLength=3, e.g.
+      "FxP" or "FlexProd".  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/documentation
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    type: style
+    given: $.info
+    severity: hint
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          properties:
+            x-application:
+              type: string
+              minLength: 3
+  info-x-api-category:
+    description: >-
+      Please enter category of API in "info.x-api-category": 'G-API', 'M-API',
+      'DT Technik', 'T-Systems', 'TARDIS', 'other' etc. For more categories.
+      Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/documentation
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $
+    then:
+      - field: info.x-api-category
+        function: truthy
+      - field: info.x-api-category
+        function: enumeration
+        functionOptions:
+          values:
+            - G-API
+            - M-API
+            - DT Technik
+            - T-Systems
+            - TARDIS
+            - TEST
+            - INFRASTRUCTURE
+            - congstar
+            - DT IoT
+            - DT Security
+            - DT Service
+            - GHS
+            - other
+  info-x-mira-capability:
+    description: >-
+      The field `x-mira-capability` should be present if `x-api-category` is not
+      "DT Technik".  Info `x-mira-capability` SHOULD be defined as an array of
+      unique Strings, e.g. ["MIRA 2 / Product Domain / Product Catalogue"] or
+      ["MIRA 2 / Product Domain / Product Catalogue", "MIRA 2 / Product Domain /
+      Product Configuration Management"].  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/documentation
+      and please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/mira-mapping
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    type: style
+    given: $.info
+    severity: hint
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          if:
+            properties:
+              x-api-category:
+                not:
+                  const: DT Technik
+          then:
+            properties:
+              x-mira-capability:
+                type: array
+                items:
+                  type: string
+                minItems: 1
+                uniqueItems: true
+            required:
+              - x-mira-capability
+  info-x-mira2-capability:
+    description: >-
+      BLOCKING in Q1/2026: The field `x-mira-capability` should have values
+      starting with 'MIRA 2 /'. Info `x-mira-capability` SHOULD be defined as an
+      array of unique Strings, e.g. ["MIRA 2 / Product Domain / Product
+      Catalogue"] or ["MIRA 2 / Product Domain / Product Catalogue", "MIRA 2 /
+      Product Domain / Product Configuration Management"].  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/documentation
+      and please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/mira-mapping
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    type: style
+    given: $.info
+    severity: hint
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          properties:
+            x-mira-capability:
+              type: array
+              items:
+                type: string
+                pattern: ^MIRA 2 \/
+              minItems: 1
+              uniqueItems: true
+  info-x-mira1-capability-deprecated:
+    description: >-
+      BLOCKING in Q1/2026: Mira 1 is deprecated. Please use Mira 2.  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/mira-mapping
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    type: style
+    given: $.info
+    severity: hint
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          properties:
+            x-mira-capability:
+              type: array
+              items:
+                type: string
+                pattern: ^(?!([mM][iI][rR][aA] 1))
+  info-x-api-category-why-other:
+    description: >-
+      Why are you using 'other' for 'info.x-api-category'? Please report to
+      api@telekom.de which category is missing.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given: $
+    then:
+      - field: info.x-api-category
+        function: pattern
+        functionOptions:
+          notMatch: ^(o|O)(t|T)(h|H)(e|E)(r|R)$
+  externalDocs:
+    description: >-
+      externalDocs COULD be use for some external documentation. Provide a
+      description and an url.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+      - oas3
+    given: $
+    then:
+      - field: externalDocs
+        function: truthy
+      - field: $.externalDocs.description
+        function: truthy
+      - field: $.externalDocs.url
+        function: truthy
+  no-external-refs:
+    description: >-
+      No $ref references to external YAML files are allowed because RoverCLI
+      does not support this feature!  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/api-specification
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: error
+    resolved: false
+    formats:
+      - oas2
+      - oas3
+    given: $..$ref
+    then:
+      function: pattern
+      functionOptions:
+        match: ^#/
+  path-keys-no-wildcard:
+    description: Paths MUST NOT use wildcard character `*`.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given: $.paths
+    then:
+      field: '@key'
+      function: pattern
+      functionOptions:
+        notMatch: (.+\*$)|(\*.+)|(.+\*.+)$
+  path-declarations-no-empty-object:
+    description: >-
+      BLOCKING from 1st October: Path declarations MUST exist and MUST NOT be an
+      empty object. This is a violation of PSA-Requirement ID: 3.02-23/8.0.
+      Please see http://psa.telekom.de!
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $.paths
+    then:
+      field: $.*~
+      function: truthy
+  request-method:
+    description: >-
+      Operation request MUST only use allowed HTTP methods
+      (get,post,put,patch,delete,head). Do NOT use options, servers, trace,
+      connect or any x-extensions and try to avoid summary and description.
+      Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-method/
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $.paths.*
+    then:
+      field: '@key'
+      function: pattern
+      functionOptions:
+        match: >-
+          ^(get|post|put|patch|delete|head|parameters|summary|description|options|x-[a-zA-Z0-9-]+)$
+  request-method-options:
+    description: >-
+      Do NOT use HTTP method options, it's not helpful in RESTful APIs. Try to
+      avoid summary and description on path level, it's not helpful too.
+      x-Extensions shouldn't be used, too.  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-method/
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given: $.paths.*
+    then:
+      field: '@key'
+      function: pattern
+      functionOptions:
+        notMatch: ^(summary|description|options|x-[a-zA-Z0-9-]+)$
+  request-method-get:
+    description: >-
+      Operation request `get` MUST NOT accept a payload or declare a request
+      media type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.paths.*.get
+      - $.paths.*.get.*[?(@.in ==='body')].name
+    then:
+      - field: requestBody
+        function: falsy
+      - field: consumes
+        function: falsy
+  request-method-post-oas3:
+    description: >-
+      Operation request `post` MUST accept a payload and `application/json`.
+      Specifying the charset like "application/json;charset=UTF-8" is not
+      necessary! media type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas3
+    given: $.paths.*.post.requestBody.content.*~
+    then:
+      function: enumeration
+      functionOptions:
+        values:
+          - application/json
+  request-method-post-oas2:
+    description: >-
+      Operation request `post` MUST accept a payload and `application/json`.
+      Specifying the charset like "application/json;charset=UTF-8" is not
+      necessary! media type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+    given:
+      - $.paths.*.post
+    then:
+      - field: consumes
+        function: truthy
+      - field: consumes[0]
+        function: enumeration
+        functionOptions:
+          values:
+            - application/json
+  request-method-put-oas3:
+    description: >-
+      Operation request `put` MUST accept a payload and `application/json` media
+      type. Specifying the charset like "application/json;charset=UTF-8" is not
+      necessary! type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas3
+    given: $.paths.*.put.requestBody.content.*~
+    then:
+      function: enumeration
+      functionOptions:
+        values:
+          - application/json
+  request-method-put-oas2:
+    description: >-
+      Operation request `put` MUST accept a payload and `application/json` media
+      type. Specifying the charset like "application/json;charset=UTF-8" is not
+      necessary! type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+    given:
+      - $.paths.*.put
+    then:
+      - field: consumes
+        function: truthy
+      - field: consumes[0]
+        function: enumeration
+        functionOptions:
+          values:
+            - application/json
+  request-method-patch-oas3:
+    description: >-
+      Operation request `patch` MUST accept a payload and
+      `application/json-patch+json`, `application/json-patch-query+json` or
+      `application/merge-patch+json` media type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas3
+    given: $.paths.*.patch.requestBody.content
+    then:
+      - field: '@key'
+        function: truthy
+      - field: '@key'
+        function: enumeration
+        functionOptions:
+          values:
+            - application/json-patch+json
+            - application/json-patch-query+json
+            - application/merge-patch+json
+  request-method-patch-oas2:
+    description: >-
+      Operation request `patch` MUST accept a payload and
+      `application/json-patch+json`, `application/json-patch-query+json` or
+      `application/merge-patch+json` media type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+    given: $.paths.*.patch
+    then:
+      - field: consumes
+        function: truthy
+      - field: consumes[0]
+        function: enumeration
+        functionOptions:
+          values:
+            - application/json-patch+json
+            - application/merge-patch+json
+            - application/json-patch-query+json
+  request-method-delete:
+    description: >-
+      Operation request `delete` MUST NOT accept a payload or declare a request
+      media type. Do not use `{}` for consumes, content or requestBody.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.paths.*.delete.consumes.*
+      - $.paths.*.delete.requestBody.content.*
+      - $.paths.*.delete.*[?(@.in ==='body')]
+    then:
+      - function: falsy
+  request-method-head:
+    description: >-
+      Operation request `head` MUST NOT accept a payload or declare a request
+      media type. Do not use `{}` for consumes, content or requestBody. message:
+      '{{description}} {{error}} {{path}} {{property}}'
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.paths.*.head.consumes.*
+      - $.paths.*.head.requestBody.content.*
+      - $.paths.*.head.*[?(@.in ==='body')]
+    then:
+      - function: falsy
+  request-headers-date-format-OAS3:
+    description: >-
+      "Request parameters of operation should use for the headers ``Date`` &
+      ``If-Modified-Since`` (``If-Unmodified-Since``) the properties:
+      description, in, name & schema with type, pattern with special RegEx
+      (according to RFC5322).  It is wrong to use format: date-time (that's
+      RFC3339).  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/
+      RegEx for pattern must be '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+      (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+      (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3})
+      ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$'"
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas3
+    given:
+      - >-
+        $.paths..parameters.[?(@.in == 'header' && (@.name=='If-Modified-Since'
+        || @.name=='If-Unmodified-Since'  || @.name=='Date') )].
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - name
+            - in
+          properties:
+            name:
+              type: string
+            in:
+              type: string
+              const: header
+            description:
+              type: string
+              minLength: 5
+            schema:
+              required:
+                - type
+                - pattern
+              properties:
+                type:
+                  type: string
+                  const: string
+                pattern:
+                  type: string
+                  const: >-
+                    ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+                    (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+                    (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
+                    ([1-9]{1}\d{3})
+                    ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$
+  request-headers-date-format-OAS2:
+    description: >-
+      "Request parameters of operation should use for the headers ``Date`` &
+      ``If-Modified-Since`` (``If-Unmodified-Since``) the properties:
+      description, in, name, type & pattern with special RegEx (according to
+      RFC5322).  It is wrong to use format: date-time (that's RFC3339).  Please
+      see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/ 
+      RegEx for pattern must be ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+      (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+      (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3})
+      ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$"
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+    given:
+      - >-
+        $.paths..parameters.[?(@.in == 'header' && (@.name=='If-Modified-Since'
+        || @.name=='If-Unmodified-Since'  || @.name=='Date') )].
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - name
+            - in
+            - pattern
+          properties:
+            name:
+              type: string
+            in:
+              type: string
+              const: header
+            description:
+              type: string
+              minLength: 5
+            type:
+              type: string
+              const: string
+            pattern:
+              type: string
+              const: >-
+                ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+                (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+                (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
+                ([1-9]{1}\d{3})
+                ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$
+  request-headers-X-Business-Context-OAS3:
+    description: >-
+      Operation should use X-Business-Context header with properties: name,
+      description, in and schema with type (string), optional required(true) and
+      optional format(e.g. uuid). It should be defined either under
+      `paths.*.parameters` or `paths.*.*.parameters`. Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/proprietary-headers/x-business-context
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas3
+    given:
+      - $.paths[*]
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          oneOf:
+            - allOf:
+                - properties:
+                    parameters:
+                      type: array
+                      items:
+                        type: object
+                      minItems: 1
+                      contains:
+                        type: object
+                        required:
+                          - name
+                          - in
+                        properties:
+                          name:
+                            type: string
+                            const: X-Business-Context
+                          in:
+                            type: string
+                            const: header
+                          description:
+                            type: string
+                            minLength: 5
+                          required:
+                            type: boolean
+                          schema:
+                            required:
+                              - type
+                            properties:
+                              type:
+                                type: string
+                                const: string
+                  required:
+                    - parameters
+                - patternProperties:
+                    ^(get|put|patch|post|delete|head)$:
+                      type: object
+                      properties:
+                        parameters:
+                          type: array
+                          items:
+                            type: object
+                            not:
+                              properties:
+                                name:
+                                  type: string
+                                  const: X-Business-Context
+            - allOf:
+                - patternProperties:
+                    ^(get|put|patch|post|delete|head)$:
+                      type: object
+                      properties:
+                        parameters:
+                          type: array
+                          items:
+                            type: object
+                          minItems: 1
+                          contains:
+                            type: object
+                            required:
+                              - name
+                              - in
+                            properties:
+                              name:
+                                type: string
+                                const: X-Business-Context
+                              in:
+                                type: string
+                                const: header
+                              description:
+                                type: string
+                                minLength: 5
+                              required:
+                                type: boolean
+                              schema:
+                                required:
+                                  - type
+                                properties:
+                                  type:
+                                    type: string
+                                    const: string
+                - properties:
+                    parameters:
+                      type: array
+                      items:
+                        type: object
+                      minItems: 1
+                      not:
+                        contains:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              const: X-Business-Context
+  request-headers-X-Business-Context-OAS2:
+    description: >-
+      Operation should use X-Business-Context header with properties: name,
+      description, in, type(string) and optional required(true).  It should be
+      defined either under `paths.*.parameters` or `paths.*.*.parameters`.
+      Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/proprietary-headers/x-business-context
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+    given:
+      - $.paths[*]
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          oneOf:
+            - allOf:
+                - properties:
+                    parameters:
+                      type: array
+                      items:
+                        type: object
+                      minContains: 1
+                      contains:
+                        type: object
+                        required:
+                          - name
+                          - in
+                          - type
+                        properties:
+                          name:
+                            type: string
+                            const: X-Business-Context
+                          in:
+                            type: string
+                            const: header
+                          description:
+                            type: string
+                            minLength: 5
+                          required:
+                            type: boolean
+                          type:
+                            type: string
+                            const: string
+                  required:
+                    - parameters
+                - patternProperties:
+                    ^(get|put|patch|post|delete|head)$:
+                      type: object
+                      properties:
+                        parameters:
+                          type: array
+                          items:
+                            type: object
+                            not:
+                              properties:
+                                name:
+                                  type: string
+                                  const: X-Business-Context
+            - allOf:
+                - patternProperties:
+                    ^(get|put|patch|post|delete|head)$:
+                      type: object
+                      properties:
+                        parameters:
+                          type: array
+                          items:
+                            type: object
+                          minItems: 1
+                          contains:
+                            type: object
+                            required:
+                              - name
+                              - in
+                              - type
+                            properties:
+                              name:
+                                type: string
+                                const: X-Business-Context
+                              in:
+                                type: string
+                                const: header
+                              description:
+                                type: string
+                                minLength: 5
+                              required:
+                                type: boolean
+                              type:
+                                type: string
+                                const: string
+                - properties:
+                    parameters:
+                      type: array
+                      items:
+                        type: object
+                      minItems: 1
+                      not:
+                        contains:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              const: X-Business-Context
+  response-clienterror:
+    description: Operation MUST have at least the `400` response.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: >-
+      $.paths.*[?( @property === 'get' || @property === 'put' || @property ===
+      'post' || @property === 'delete' || @property === 'options' || @property
+      ==='head' || @property === 'patch' || @property === 'trace' )].responses.
+    then:
+      field: '400'
+      function: truthy
+  response-servererror:
+    description: Operation MUST have at least the `500` response.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: >-
+      $.paths.*[?( @property === 'get' || @property === 'put' || @property ===
+      'post' || @property === 'delete' || @property === 'options' || @property
+      ==='head' || @property === 'patch' || @property === 'trace' )].responses.
+    then:
+      field: '500'
+      function: truthy
+  response-status-404-get:
+    description: >-
+      Operation response `404` MUST NOT be used in get, only in get-by-Id
+      operations.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    resolved: false
+    given:
+      - >-
+        $.paths[?(@property.match('^(?!.*(\/{.+})).*$'))].get.responses[?(@property.match(/^(404)/))]
+    then:
+      function: falsy
+  response-status-302-303-307-location:
+    description: Operation responses `302`, `303` & `307` MUST declare `Location` header.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given: $.paths[*].*.responses[?(@property.match(/^(302|303|307)/))].
+    then:
+      - field: headers.Location
+        function: truthy
+  response-status-415:
+    description: Operation MUST have the `415` response.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+      - oas3
+    given: >-
+      $.paths.*[?( @property === 'put' || @property === 'post' || @property ===
+      'patch' )].responses.
+    then:
+      field: '415'
+      function: truthy
+  response-method-head:
+    description: >-
+      Operation response `head` MUST NOT return a payload, neither in 2xx nor in
+      4xx and 5xx. Do not use `{}` for content or schema and do not declare are
+      mediatype in produces.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.paths.*[?( @property ==='head' )].produces.*
+      - $.paths.*[?( @property ==='head' )].responses.*.content.*
+      - $.paths.*[?( @property ==='head' )].responses.*.schema.*
+    then:
+      - function: falsy
+  response-method-delete:
+    description: >-
+      Operation response `delete` MUST NOT return a payload in 2xx. Do not use
+      `{}` for content or schema.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.paths.*[?( @property ==='delete' )].produces.*
+      - >-
+        $.paths.*[?( @property
+        ==='delete')].responses[?(@property.match(/^(2)/))].content.*
+      - >-
+        $.paths.*[?( @property
+        ==='delete')].responses[?(@property.match(/^(2)/))].schema.*
+    then:
+      - function: falsy
+  response-headers-date-format-OAS3:
+    description: >-
+      "Response of operation should use for headers Date, Expires &
+      Last-Modified the properties: description, schema & pattern with special
+      RegEx (according to RFC5322).   It is wrong to use format: date-time
+      (that's RFC3339).  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/ 
+      Please use RegEx '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+      (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+      (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3})
+      ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$' "
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas3
+    given:
+      - >-
+        $.paths.[*].responses.*.headers[?(@property.match(/^(Date|Last-Modified|Expires)/))]
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - schema
+            - description
+          properties:
+            description:
+              type: string
+              minLength: 5
+            schema:
+              required:
+                - type
+                - pattern
+              properties:
+                type:
+                  type: string
+                  const: string
+                pattern:
+                  type: string
+                  const: >-
+                    ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+                    (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+                    (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
+                    ([1-9]{1}\d{3})
+                    ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$
+  response-headers-date-format-OAS2:
+    description: >-
+      "Response of operation should use for headers Date, Expires &
+      Last-Modified the properties: description, type & pattern with special
+      RegEx (according to RFC5322).   It is wrong to use format: date-time
+      (that's RFC3339).  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/ 
+      Please use RegEx '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+      (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+      (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3})
+      ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$' "
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+    given:
+      - >-
+        $.paths.[*].responses.*.headers[?(@property.match(/^(Date|Last-Modified|Expires)/))]
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - pattern
+            - description
+          properties:
+            description:
+              type: string
+              minLength: 5
+            type:
+              type: string
+              const: string
+            pattern:
+              type: string
+              const: >-
+                ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+                (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+                (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
+                ([1-9]{1}\d{3})
+                ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$
+  response-headers-X-Business-Context-OAS3:
+    description: >-
+      Response of operation should use header X-Business-Context header with
+      properties: name, description, schema with type(string), optional
+      required(true) and optional format(e.g. uuid).  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/proprietary-headers/x-business-context
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas3
+    given:
+      - $.paths.[*].responses.*
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - headers
+          properties:
+            headers:
+              type: object
+              required:
+                - X-Business-Context
+              properties:
+                X-Business-Context:
+                  type: object
+                  properties:
+                    description:
+                      type: string
+                      minLength: 5
+                    required:
+                      type: boolean
+                    schema:
+                      required:
+                        - type
+                      properties:
+                        type:
+                          type: string
+                          const: string
+  response-headers-X-Business-Context-OAS2:
+    description: >-
+      Response of operation should use X-Business-Context header with
+      properties: name, description, type(string) and optional format(e.g.
+      uuid).  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/proprietary-headers/x-business-context
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+    given:
+      - $.paths.[*].responses.*.
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - headers
+          properties:
+            headers:
+              type: object
+              required:
+                - X-Business-Context
+              properties:
+                X-Business-Context:
+                  type: object
+                  required:
+                    - type
+                  properties:
+                    description:
+                      type: string
+                      minLength: 5
+                    type:
+                      type: string
+                      const: string
+                    format:
+                      type: string
+  security-no-http-basic:
+    description: Security definition MUST NOT use `basic` as type.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    formats:
+      - oas3
+      - oas2
+    given:
+      - $.components.securitySchemes[*]
+      - $.securityDefinitions[*]
+    then:
+      - field: type
+        function: pattern
+        functionOptions:
+          notMatch: basic
+      - field: scheme
+        function: pattern
+        functionOptions:
+          notMatch: basic
+  security-defined-oauth2-oas3:
+    description: >-
+      Wrong type of security defined. Only type `oauth2` with fields `flows` and
+      `description` is allowed.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    formats:
+      - oas3
+    given:
+      - $.components.securitySchemes.*.
+    then:
+      - field: flows
+        function: truthy
+      - field: description
+        function: truthy
+      - field: type
+        function: truthy
+      - field: type
+        function: pattern
+        functionOptions:
+          match: ^oauth2$
+  security-defined-oauth2-oas2:
+    description: >-
+      Wrong type of security defined. Only type `oauth2` with fields `flow` and
+      `description` is allowed.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    formats:
+      - oas2
+    given:
+      - $.securityDefinitions.*.
+    then:
+      - field: flow
+        function: truthy
+      - field: description
+        function: truthy
+      - field: type
+        function: truthy
+      - field: type
+        function: pattern
+        functionOptions:
+          match: ^oauth2$
+  security-defined-ClientCredentialFlow-oas3:
+    description: >-
+      Only `clientCredentials` flow with `tokenUrl` and `scopes` is allowed by
+      TARDIS.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    formats:
+      - oas3
+    given:
+      - $.components.securitySchemes.*.flows
+    then:
+      - field: clientCredentials
+        function: truthy
+      - field: clientCredentials.tokenUrl
+        function: truthy
+      - field: clientCredentials.scopes
+        function: truthy
+  security-defined-ClientCredentialFlow-oas2:
+    description: >-
+      Only `clientCredentials` flow aka `application` with `tokenUrl` and
+      `scopes` is allowed by TARDIS.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    formats:
+      - oas2
+    given:
+      - $.securityDefinitions.*
+    then:
+      - field: flow
+        function: truthy
+      - field: flow
+        function: pattern
+        functionOptions:
+          match: ^application$
+      - field: tokenUrl
+        function: truthy
+      - field: scopes
+        function: truthy
+  security-global-access-deprecated:
+    description: >-
+      Global security definition MUST NOT be set to `Access` (that is
+      deprecated!).
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    formats:
+      - oas3
+      - oas2
+    given: $.security.*
+    then:
+      - field: '@key'
+        function: pattern
+        functionOptions:
+          notMatch: ^Access$
+  security-defined-access-deprecated:
+    description: >-
+      Security definition with key `Access` MUST NOT be defined anymore. Use
+      `oauth2` with `clientCredentials` flow instead.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    formats:
+      - oas3
+      - oas2
+    given:
+      - $.components.securitySchemes
+      - $.securityDefinitions
+    then:
+      - field: Access
+        function: falsy
+  server-https-only-oas2:
+    description: Server address MUST only specify `https` protocol.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+    given: $.schemes
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+              - https
+          maxItems: 1
+  server-https-only-oas3:
+    description: Server address MUST only specify `https` protocol or relative URLs.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas3
+    given: $.servers..url
+    then:
+      function: pattern
+      functionOptions:
+        match: ^(https:|\/(?!\/)|\${).*
+  server-https-no-LinuxVar:
+    description: Server address MUST NOT contain Linux variable.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: info
+    formats:
+      - oas3
+    given: $.servers..url
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: ^\${.*

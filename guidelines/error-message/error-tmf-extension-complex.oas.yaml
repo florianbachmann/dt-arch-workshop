@@ -1,0 +1,40 @@
+openapi: 3.0.3
+
+info:
+  title: Example TMF630 Error complex extension
+  description: >
+    This is an example for a complex extension of the TMF Error Object.
+    If there is a need to extend the Error object to include additional properties,
+    this can be extended as follows, by inheriting from the base model
+    and adding additional attributes.
+  version: 1.0.0
+  contact:
+    name: The G-API Core Team
+    email: api@telekom.de
+    url: https://developer.telekom.de/docs/src/api_standards_conventions/
+  x-api-category: G-API
+
+externalDocs:
+  description: 'Guidelines that defines the alternative structures of the Error Object'
+  url: https://developer.telekom.de/docs/src/api_standards_conventions/6_models  /error-message/
+
+components:
+  schemas:
+    Error: # TMF with Extension
+      type: 'object'
+      title: 'My Error Object'
+      description: 'Some meaningful words...'
+      allOf:
+        - $ref: '#/components/schemas/ErrorTmf'
+        - type: object
+          properties:
+            detail:
+              type: string
+              description: 'Some stupid extension.'
+            someOtherAttribute:
+              type: string
+              description: 'Some other stupid extension.'
+          required:
+            - someOtherAttribute # DO NOT make the extension attribute required
+    ErrorTmf:
+    # put in here the base definition of Tmf error object ...

@@ -1,0 +1,8 @@
+{
+  "code": "1234",
+  "reason": "Required parameters are missing or contain invalid values.",
+  "message": "missing parmeters 'length', 'width'; invalid value 'depth'='-1'",
+  "status": "400-1234",
+  "referenceError": "/productOrdering/v4/productOrder/123456",
+  "@type": "Error"
+}

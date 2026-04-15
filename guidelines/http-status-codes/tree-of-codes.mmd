@@ -1,0 +1,330 @@
+---
+config:
+  layout: dagre
+  look: classic
+  theme: default
+---
+flowchart TD
+
+    Legend[Legend
+    ------------
+⚪1xx: Informational
+🟢2xx: Success
+🟡3xx: Redirection
+🟠4xx: Client Error
+🔴5xx: Server Error
+❌: forbidden or no spec
+Error: return Error Object
+Object: return Resource Object
+none: neither return Error or Object
+]
+
+ResponseCodes[HTTP Status Codes]
+Methods[HTTP Methods]
+%%    GetQuery[get?query=]
+%%    GetId[get-by-id]
+%%    Put[put]
+%%    Patch[patch]
+%%    Post[post]
+%%    Delete[delete]
+%%    AllMethods[_all methods_]
+%%    Head[head]
+
+GetQuerySub[get?query=
+--------------------
+-
+🟢200 object
+-
+🟢202
+-
+🟡304 _none_
+🟠400 Error
+🟠401 _none_
+🟠403 _none_
+-
+🟠409 Error
+🟠412 Error
+🟠413 Error
+-
+-
+-
+🟠428 Error
+🟠429 _none_
+🔴500 Error
+🔴503 Error
+🔴504 Error
+]
+
+GetIdSub[get-by-id
+--------------------
+-
+🟢200 object
+-
+🟢202
+-
+🟡304 _none_
+🟠400 Error
+🟠401 _none_
+🟠403 _none_
+🟠404 _none_
+🟠409 Error
+🟠412 Error
+🟠413 Error
+-
+-
+-
+🟠428 Error
+🟠429 _none_
+🔴500 Error
+🔴503 Error
+🔴504 Error
+]
+
+PutSub[put
+--------------------
+⚪100 _none_
+🟢200 object
+-
+🟢202
+-
+-
+🟠400 Error
+🟠401 _none_
+🟠403 _none_
+🟠404 _none_
+🟠409 Error
+🟠412 Error
+🟠413 Error
+🟠415 _none_
+🟠417 _none_
+-
+🟠428 Error
+🟠429 _none_
+🔴500 Error
+🔴503 Error
+🔴504 Error
+]
+
+PatchSub[patch
+--------------------
+⚪100 _none_
+🟢200 object
+-
+🟢202
+-
+-
+🟠400 Error
+🟠401 _none_
+🟠403 _none_
+🟠404 _none_
+🟠409 Error
+🟠412 Error
+🟠413 Error
+🟠415 _none_
+🟠417 _none_
+🟠422 _none_
+🟠428 Error
+🟠429 _none_
+🔴500 Error
+🔴503 Error
+🔴504 Error
+]
+
+PostSub[post
+--------------------
+⚪100 _none_
+-
+🟢201 object
+🟢202
+-
+-
+🟠400 Error
+🟠401 _none_
+🟠403 _none_
+-
+🟠409 Error
+🟠412 Error
+🟠413 Error
+🟠415 _none_
+🟠417 _none_
+🟠422 _none_
+🟠428 Error
+🟠429 _none_
+🔴500 Error
+🔴503 Error
+🔴504 Error
+]
+DeleteSub[delete
+--------------------
+⚪100 _none_
+-
+-
+🟢202
+🟢204 _none_
+-
+🟠400 Error
+🟠401 _none_
+🟠403 _none_
+🟠404 _none_
+🟠409 Error
+🟠412 Error
+🟠413 Error
+-
+🟠417 _none_
+-
+🟠428 Error
+🟠429 _none_
+🔴500 Error
+🔴503 Error
+🔴504 Error
+]
+
+AllMethodsSub[_All methods_
+--------------------
+-
+-
+-
+🟢202
+-
+-
+🟠400 Error
+🟠401 none
+🟠403 none
+-
+🟠409 Error
+🟠412 Error
+🟠413 Error
+-
+-
+-
+🟠428 Error
+🟠429 none
+🔴500 Error
+🔴503 Error
+🔴504 Error
+]
+
+HeadSub[head
+--------------------
+_like the
+corresponding
+HTTP method_
+]
+
+DetailsSpecials[Details & Specials]
+ContentPayload[Content & Payload]
+
+Forbidden[Forbidden or No Spec
+-------------------------------
+❌⚪default → no spec
+❌⚪1XX → no spec
+❌🟢203 → no spec
+❌🟢206 → no spec
+❌🟢207 → no spec
+❌🟢2XX → no spec
+❌🟡300 → no spec
+❌🟡301 → no spec
+❌🟡302 → no spec
+❌🟡303 → no spec
+❌🟡307 → no spec
+❌🟡308 → no spec
+❌🟡3XX → no spec
+❌🟠402 → no spec
+❌🟠405 → no spec
+❌🟠406 → no spec
+❌🟠408 → no spec
+❌🟠410 → no spec
+❌🟠411 → no spec
+❌🟠414 → no spec
+❌🟠416 → no spec
+❌🟠418 → no spec
+❌🟠426 → no spec
+❌🟠4XX → no spec
+❌🔴501 → no spec
+❌🔴502 → n.sp. but payl.!
+❌🔴5XX → no spec
+]
+
+none[none
+-------
+⚪100
+🟢204
+🟡304
+🟠401
+🟠403
+🟠404
+🟠410 → not rel.
+🟠415
+🟠417
+🟠422
+🟠429
+]
+array[Array
+-------
+🟢200
+in a Response Object
+with pagination info
+]
+ResourceErrorObject[Resource or ErrorObject
+--------------
+🟢200
+🟢201
+🟢202
+🟠400
+🟠409
+🟠412
+🟠413
+🟠428
+🔴500
+🔴502 → n.sp. but payl.!
+🔴503
+🔴504
+]
+
+classDef LegendLongTextLeft text-align:left,font-size:12px,white-space:nowrap,fill:#e1f5fe
+classDef longTextLeft text-align:left,font-size:12px,white-space:nowrap
+classDef greenStatus fill:#90EE90,stroke:#006400,color:#006400
+classDef orangeStatus fill:#FFE4B5,stroke:#FF8C00,color:#FF8C00
+classDef redStatus fill:#FFB6C1,stroke:#DC143C,color:#DC143C
+classDef blueStatus fill:#ADD8E6,stroke:#000080,color:#000080
+
+class GetId longTextLeft
+class Legend LegendLongTextLeft
+class GetQuerySub longTextLeft
+class GetIdSub longTextLeft
+class PutSub longTextLeft
+class PatchSub longTextLeft
+class PostSub longTextLeft
+class DeleteSub longTextLeft
+class AllMethodsSub longTextLeft
+class HeadSub longTextLeft
+class Forbidden longTextLeft
+class none longTextLeft
+class array longTextLeft
+class ResourceErrorObject longTextLeft
+
+ResponseCodes --> DetailsSpecials
+DetailsSpecials --> Forbidden
+DetailsSpecials --> ContentPayload
+ContentPayload --> none
+ContentPayload --> array
+ContentPayload --> ResourceErrorObject
+ResponseCodes --> Methods
+Methods --> GetQuerySub
+Methods --> GetIdSub
+Methods --> PutSub
+Methods --> PostSub
+Methods --> PatchSub
+Methods --> DeleteSub
+Methods --> AllMethodsSub
+Methods --> HeadSub
+
+%%    GetQuery --> GetQuerySub
+%%    GetId --> GetIdSub
+%%    Put --> PutSub
+%%    Patch --> PatchSub
+%%    Post --> PostSub
+%%    Delete --> DeleteSub
+%%    AllMethods --> AllMethodsSub
+%%    Head --> HeadSub
+

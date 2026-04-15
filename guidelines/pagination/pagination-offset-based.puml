@@ -1,0 +1,23 @@
+@startuml
+participant Client
+participant Server
+
+Client --> Server ++ : GET ../exampleResource?<search criteria>&sort=<list of sort fields>&offset=0&limit=10
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 10\nX-Total-Count: 45\n{\n  "items":\n  [\n    { ... }, <color:grey>// #0</color>\n       ...\n    { ... }  <color:grey>// #9\n  ],\n  "paging":\n  {\n    "total": 45,\n    "page": 1,\n    "last_page": 5\n  },\n  "_links":\n  {\n    "first": "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=0&limit=10",\n     <color:grey>// NOTE: no "prev" for first page</color>\n    "self":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=0&limit=10",\n    "next":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=10&limit=10",\n    "last":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=40&limit=10"\n  }\n}
+
+|||
+
+Client --> Server ++ : GET ../exampleResource?<search criteria>&sort=<list of sort fields>&offset=10&limit=10
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 10\nX-Total-Count: 45\n{\n  "items":\n  [\n    { ... }, <color:grey>// #10</color>\n       ...\n    { ... }  <color:grey>// #19\n  ],\n  "paging":\n  {\n    "total": 45,\n    "page": 2,\n    "last_page": 5\n  },\n  "_links":\n  {\n    "first": "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=0&limit=10",\n    "prev": "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=0&limit=10",\n    "self":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=10&limit=10",\n    "next":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=20&limit=10",\n    "last":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=40&limit=10"\n  }\n}
+
+|||
+...looping through all pages...
+|||
+
+Client --> Server ++ : GET ../exampleResource?<search criteria>&sort=<list of sort fields>&offset=40&limit=10
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 5\nX-Total-Count: 45\n{\n  "items":\n  [\n    { ... }, <color:grey>// #40</color>\n       ...\n    { ... }  <color:grey>// #44\n  ],\n  "paging":\n  {\n    "total": 45,\n    "page": 5,\n    "last_page": 5\n  },\n  "_links":\n  {\n    "first": "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=0&limit=10",\n    "prev": "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=30&limit=10",\n    "self":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=40&limit=10",\n     <color:grey>// NOTE: no "next" for last page</color>\n    "last":  "../exampleResource?<search criteria>&sort=<list of sort fields>&offset=40&limit=10"\n  }\n}
+
+@enduml

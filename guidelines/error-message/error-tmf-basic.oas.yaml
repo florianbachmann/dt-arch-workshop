@@ -1,0 +1,55 @@
+openapi: 3.0.3
+
+info:
+  title: Example TMF630 Error Object
+  description: >
+    This is an example for an Error Object according to TMF Open API (Version 4) API Design Guidelines, TMF630 Part 1
+    (https://www.tmforum.org/resources/specification/tmf630-rest-api-design-guidelines-4-2-0/)
+  version: 1.0.0
+  contact:
+    name: The G-API Core Team
+    email: api@telekom.de
+    url: https://developer.telekom.de/docs/src/api_standards_conventions/
+  x-api-category: G-API
+
+externalDocs:
+  description: 'Guidelines that defines the alternative structures of the Error Object'
+  url: https://developer.telekom.de/docs/src/api_standards_conventions/6_models  /error-message/
+
+components:
+  schemas:
+    Error:
+      type: object
+      title: 'Error (according to TMF definition)'
+      description: >-
+        'Used when an API throws an Error, typically with a HTTP response status code (3xx, 4xx, 5xx)'
+      properties:
+        code:
+          type: string
+          description: Application relevant detail, defined in the API or a common list.
+        reason:
+          type: string
+          description: Explanation of the reason for the error which can be shown to a client user.
+        message:
+          type: string
+          description: More details and corrective actions related to the error which can be shown to a client user.
+        status:
+          type: string
+          description: HTTP Error code extension
+        referenceError:
+          type: string
+          description: URL of documentation describing the error.
+          format: uri # <-- Don't forget the format of this property; uri-reference can also be used
+        '@baseType':
+          type: string
+          description: When sub-classing, this defines the super-class.
+        '@schemaLocation':
+          type: string
+          description: A URL to a JSON-Schema file that defines additional attributes and relationships
+          format: uri # <-- Don't forget the format of this property; uri-reference can also be used
+        '@type':
+          type: string
+          description: When sub-classing, this defines the sub-class entity name.
+      required: # <-- Don't forget to declare the required properties!
+        - code
+        - reason

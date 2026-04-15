@@ -1,0 +1,60 @@
+openapi: 3.0.3
+
+info:
+  title: 'Internet date/time format for headers'
+  description: 'Example that demonstrates the Internet date/time format defined for headers'
+  version: 1.0.0
+  contact:
+    name: The G-API Core Team
+    email: api@telekom.de
+    url: https://developer.telekom.de/docs/src/api_standards_conventions/
+  x-api-category: G-API
+
+externalDocs:
+  description: 'RFC65322 (Internet Message Formate), chapter 3.3: Date and Time Specification'
+  url: https://www.rfc-editor.org/rfc/rfc5322.html#section-3.3
+
+paths:
+  /pets:
+    get:
+      summary: 'List or find pet objects'
+      description: 'This operation lists or finds pet entities. Blabla 64 letter needed.'
+      operationId: 'listPets'
+      parameters:
+        - name: Date
+          description: 'The ``Date`` header field represents the date and time at which the message was originated, having the same semantics as the Origination Date Field (orig-date) defined in Section 3.6.1 of [RFC5322].'
+          in: header
+          schema:
+            type: string
+            pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[1-2]\d|3[0-1]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]\d{3}) ((0|1)\d|2[0-3]):([0-5]\d):([0-5]\d) GMT$'
+          example: 'Tue, 15 Nov 1994 08:12:31 GMT'
+        - name: If-Modified-Since
+          description: "The ``If-Modified-Since`` header field makes a GET or HEAD request method conditional on the selected representation's modification date being more recent than the date provided in the field value."
+          in: header
+          schema:
+            type: string
+            pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[1-2]\d|3[0-1]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]\d{3}) ((0|1)\d|2[0-3]):([0-5]\d):([0-5]\d) GMT$'
+          example: 'Tue, 15 Nov 1994 08:12:31 GMT'
+      responses:
+        '200':
+          description: 'Success'
+          headers:
+            Date:
+              description: 'The ``Date`` header field represents the date and time at which the message was originated, having the same semantics as the Origination Date Field (orig-date) defined in Section 3.6.1 of [RFC5322].'
+              schema:
+                type: string
+                pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[1-2]\d|3[0-1]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]\d{3}) ((0|1)\d|2[0-3]):([0-5]\d):([0-5]\d) GMT$'
+              example: 'Thu, 01 Dec 1994 16:00:00 GMT'
+            Expires: # nicht erlaubt im request, nur im response
+              description: 'The `Expires` response header field gives the date/time after which the response is considered stale.'
+              schema:
+                type: string
+                pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[1-2]\d|3[0-1]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]\d{3}) ((0|1)\d|2[0-3]):([0-5]\d):([0-5]\d) GMT$'
+              example: 'Thu, 01 Dec 1994 16:00:00 GMT'
+            Last-Modified: # nicht erlaubt im request, nur im response
+              description: 'The `Last-Modified` header field in a response provides a timestamp indicating the date and time at which the origin server believes the selected representation was last modified, as determined at the conclusion of handling the request.'
+              schema:
+                type: string
+                pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]|[1-2]\d|3[0-1]) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]\d{3}) ((0|1)\d|2[0-3]):([0-5]\d):([0-5]\d) GMT$'
+              example: 'Thu, 01 Dec 1994 16:00:00 GMT'
+        #...

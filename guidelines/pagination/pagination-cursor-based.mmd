@@ -1,0 +1,24 @@
+---
+config:
+  layout: dagre
+  look: classic
+  theme: default
+---
+sequenceDiagram
+    participant Client
+    participant Server
+    
+    Client->>+Server: GET ../exampleResource?<search criteria>&sort=<list of sort fields>&limit=10
+    
+    Server-->>-Client: 200 OK<br>X-Result-Count: 10<br>{<br>  "items":<br>  [<br>    { ... }, // #0<br>    ...<br>    { ... }  // #9<br>  ],<br>  "_links":<br>  {<br>    "self":  "1374004777531007833",<br>    "next":  "2357859690745678238"<br>  }<br>}
+    
+    Client->>+Server: GET ../exampleResource?cursor=2357859690745678238&limit=10 // cursor encodes query, sort and current position
+    
+    Server-->>-Client: 200 OK<br>X-Result-Count: 10<br>{<br>  "items":<br>  [<br>    { ... }, // #10<br>    ...<br>    { ... }  // #19<br>  ],<br><br>  "_links":<br>  {<br>    "self":  "2357859690745678238",<br>    "next":  "3956940097789678966"<br>  }<br>}
+    
+    note over Client, Server: ...looping through all pages...
+    
+    Client->>+Server: GET ../exampleResource?cursor=48987898759357z8995&limit=10 // cursor encodes query, sort and current position
+    
+    Server-->>-Client: 200 OK<br>X-Result-Count: 5<br>{<br>  "items":<br>  [<br>    { ... }, // #40<br>    ...<br>    { ... }  // #44<br>  ],<br>  "_links":<br>  {<br>    "self":  "48987898759357z8995"<br>     // NOTE: no "next" for last page<br>  }<br>}
+

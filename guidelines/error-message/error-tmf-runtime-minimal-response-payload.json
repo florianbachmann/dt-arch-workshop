@@ -1,0 +1,5 @@
+{
+  "code": "1234",
+  "reason": "Required parameters are missing or contain invalid values.",
+  "@type": "Error"
+}

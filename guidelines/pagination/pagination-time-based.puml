@@ -1,0 +1,23 @@
+@startuml
+participant Client
+participant Server
+
+Client --> Server ++ : GET ../exampleResource?<criteria>&toffset=2023-01-01T00:00:00Z&limit=10
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 10\n{\n  "items":\n  [\n    { ... }, <color:grey>// #0</color>\n    ...\n    { ... }  <color:grey>// #9\n  ]\n}
+
+|||
+
+Client --> Server ++ : GET ../exampleResource?<criteria>&toffset=2023-01-05T17:23:57Z&limit=10 <color:grey>// timestamp of last object increased by the 1 sec resolution</color>
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 12   <color:grey>// example for more objects being returned than requested by limit parameter, due to identical timestamps</color>\n{\n  "items":\n  [\n    { ... }, <color:grey>// #11</color>\n    ...\n    { ... }  <color:grey>// #21\n  ]\n}
+
+|||
+...looping through all pages...
+|||
+
+Client --> Server ++ : GET ../exampleResource?<criteria>&toffset=2099-12-31T23:59:59Z&limit=10 <color:grey>// timestamp of last object increased by the 1 sec resolution</color>
+  |||
+return <color:red>200 OK</color>\nX-Result-Count: 0\n{\n  "items": [  ] <color:grey>// empty array</color>\n}
+
+@enduml
