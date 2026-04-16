@@ -18,3 +18,6 @@
   in `linting/*.yaml`, not just its description — the description is a summary
   and may diverge from what the rule actually enforces.
 - Generated ADRs go in `adr/` and follow `adr/TEMPLATE.md`.
+- When a finding or decision admits alternatives, present **1–3 options** with
+  brief pros/cons and recommend one — don't hand back a flat verdict. (DT house
+  convention; see `copilot/roles/*/copilot-instructions.md`.)
