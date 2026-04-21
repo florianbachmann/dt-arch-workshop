@@ -26,9 +26,17 @@ Choose one row from `labs/LAB2_MENU.md`. Tables can't all pick the same one.
 3. **(Optional) Write a checker.** Either a small `check.py`, or wrap the matching
    Spectral rule from `linting/` (call `npx @stoplight/spectral-cli` with a one-rule ruleset).
 4. **Test it.** Run your skill against `specs/incoming.yaml` and `specs/petstore.yaml`.
-   It must catch at least one real violation. If it doesn't, your rule is too narrow
-   or the spec is clean — seed a violation into `specs/incoming.yaml` and re-run.
-5. **Iterate.** Ask Claude to critique your `SKILL.md` against the worked example.
+   It must catch at least one real violation (positive case) and stay silent on a
+   known-clean spec like `specs/tinas-addressbook-v4.1.0.yaml` (negative case).
+   If the positive case doesn't fire, your rule is too narrow or the spec is clean —
+   seed a violation into `specs/incoming.yaml` and re-run.
+5. **Score yourself.** Run the rubric:
+
+   ```
+   python3 .claude/skills/skill-review/check.py .claude/skills/<your-name>/SKILL.md
+   ```
+
+   Then in Claude Code: *"Review `.claude/skills/<your-name>/SKILL.md` against `labs/SKILL_RUBRIC.md`."* — triggers the `skill-review` skill and gets you a full scored report. Under 9/11 = iterate.
 
 ---
 
@@ -36,4 +44,4 @@ Choose one row from `labs/LAB2_MENU.md`. Tables can't all pick the same one.
 
 ---
 
-**12:25** — Commit your skill to `.claude/skills/`. Write your skill name on the board.
+**12:25** — Commit your skill to `.claude/skills/`. Paste your rubric score into the commit message. Write your skill name on the board.

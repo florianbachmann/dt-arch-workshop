@@ -1,13 +1,10 @@
 # (C) 2025 Deutsche Telekom IT GmbH
 # Author: G-API-Management (api@telekom.de)
-# Build API-Ruleset: 2.11.1  (raoul.piechatzek@telekom.de <raoul.piechatzek@telekom.de>) at 2025-12-09T06:43:47Z Contact api@telekom.de
-#  (Commit b40e6b06)
-# Based on Config file: config-mapi-linter-rules.spectral.yaml
-# MAPI Config file
-# Please address issues or questions (why, what or severities) with this file or rules to the MAPI Team:
-# christian.wehrl@magenta.at
-# HAL.Team@t.ht.hr
-# Central_MAPI@telekom-digital.com
+# Build API-Ruleset: 2.12.0  (raoul.piechatzek@telekom.de <raoul.piechatzek@telekom.de>) at 2026-04-02T05:19:32Z Contact api@telekom.de
+#  (Commit 2b76c3ee)
+# Based on Config file: config-basis-linter-rules.spectral.yaml
+# Basis Config file
+# No Comments about Basis Config file.
 documentationUrl: >-
   https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/api-linting/
 extends:
@@ -18,7 +15,7 @@ formats:
 functions: []
 functionsDir: ''
 rules:
-  contact-properties: warn
+  contact-properties: 'off'
   oas2-schema: error
   oas3-schema: error
   oas2-valid-definition-example: warn
@@ -67,7 +64,7 @@ rules:
   operation-operationId: error
   operation-operationId-unique: error
   operation-parameters: warn
-  info-contact: error
+  info-contact: 'off'
   info-description: error
   operation-success-response: error
   oas2-operation-formData-consume-check: 'off'
@@ -96,6 +93,67 @@ rules:
         function: pattern
         functionOptions:
           notMatch: ^object
+  no-empty-or-incomplete-schemas:
+    description: >-
+      Schema objects must be complete. Forbidden: empty objects {} or 'type:
+      object' without properties/additionalProperties/allOf/oneOf/anyOf/$ref.
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    severity: warn
+    resolved: true
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.paths[*]
+      - $.paths..parameters[*].schema
+      - $.paths..parameters[*].schema.*
+      - $.paths..parameters[*].content
+      - $.paths..parameters[*].content.*
+      - $.paths..parameters[*].content.*.schema
+      - $.paths..parameters[*].content.*.schema.*
+      - $.paths..requestBody.content
+      - $.paths..requestBody.content.*
+      - $.paths..requestBody.content..schema
+      - $.paths..responses.*.content.*
+      - $.paths..responses.*.content..schema
+      - $.paths..responses.*.headers..schema
+      - $.paths..responses.*.headers..schema.*
+      - $.paths..items
+      - $.paths..properties
+      - $.paths..properties.*
+      - $.paths..responses.*.headers..content
+      - $.paths..responses.*.headers..content.*
+      - $.paths..responses.*.headers..content..schema
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          anyOf:
+            - not:
+                type: object
+            - type: object
+              minProperties: 1
+              not:
+                allOf:
+                  - properties:
+                      type:
+                        const: object
+                    required:
+                      - type
+                  - not:
+                      anyOf:
+                        - required:
+                            - properties
+                        - required:
+                            - additionalProperties
+                        - required:
+                            - allOf
+                        - required:
+                            - oneOf
+                        - required:
+                            - anyOf
+                        - required:
+                            - $ref
   data-date-format:
     description: >-
       Date, Date-Time and Time fields must be of OAS format `date`, `date-time`
@@ -126,24 +184,33 @@ rules:
         function: pattern
         functionOptions:
           match: date-time|date|time
-  info-contact-email-name:
+  format-uri-reference-preferred:
     description: >-
-      Object 'info.contact' MUST have 'email' (with regular email format).
-      Property 'url' and 'name' COULD be used also.
+      Use 'format: uri-reference' instead of 'format: uri'. The uri-reference
+      format is more flexible and allows both absolute URIs and relative
+      references, which is typically what APIs need. 'format: uri' enforces ONLY
+      absolute URLs!
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
-    severity: error
+    severity: hint
     formats:
       - oas2
       - oas3
-    given: $.info.contact
+    given:
+      - $.components.schemas..properties[?(@ && @.format)]
+      - >-
+        $.paths..parameters[?(@ && @.schema && @.schema.format &&
+        @.schema.type)].schema
+      - $.paths..parameters[?(@ && @.schema)]..properties[?(@ && @.format)]
+      - $.paths..responses..properties[?(@ && @.format)]
+      - $.paths..requestBody..properties[?(@ && @.format)]
+      - $.definitions..properties[?(@ && @.format)]
+      - $.paths..parameters[?(@ && @.format)]
     then:
-      - field: email
-        function: truthy
-      - field: email
-        function: pattern
-        functionOptions:
-          match: ^([A-Za-z0-9._%+-]{3,})+@([A-Za-z0-9.-]{3,})+\.[A-Za-z]{2,3}$
+      field: format
+      function: pattern
+      functionOptions:
+        notMatch: ^uri$
   info-version:
     description: >-
       Info `version` MUST be in strict SemVer format: MAJOR.MINOR.PATCH, all
@@ -217,13 +284,14 @@ rules:
         function: pattern
         functionOptions:
           notMatch: ^SYSTEM|^ENTERPRISE|^enterprise|^systems|^Enterprise|^System
-  info-x-standard-reference-id:
+  info-x-standard-reference:
     description: >-
-      BLOCKING in Q1/2026: Please provide info (info.x-standard-reference &
+      Please provide info (info.x-standard-reference &
       info.x-standard-reference.id) on which standard API your API is based,
       e.g. id=TMF622 incl. version in SemVer format: MAJOR.MINOR.PATCH or NONE.
-      If the API is not standard-based, use `NONE` for id and version instead. 
-      You can also use other standards like SCIM2|CAMARA|MEF|IETF|GSMA|3GPP.
+      If the API is not standard-based, use `NONE` (capital letters) for id and
+      version instead.  You can also use other standards like
+      SCIM2|CAMARA|MEF/Mplify|GSMA|3GPP.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
     severity: hint
@@ -234,12 +302,31 @@ rules:
     then:
       - field: x-standard-reference
         function: truthy
-      - field: x-standard-reference.id
+  info-x-standard-reference-id:
+    description: >-
+      Please provide valid info (info.x-standard-reference &
+      info.x-standard-reference.id) on which standard API your API is based,
+      e.g. id=TMF622 incl. version in SemVer format: MAJOR.MINOR.PATCH or NONE.
+      If the API is not standard-based, use `NONE` (capital letters) for id and
+      version instead.  TMF630 is not an TMF-API but the TMF Design guideline
+      and must not be used here. You can also use other standards like
+      SCIM2|CAMARA|MEF/Mplify|GSMA|3GPP. Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/documentation
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: error
+    formats:
+      - oas2
+      - oas3
+    given: $.info.x-standard-reference
+    then:
+      - field: id
         function: truthy
-      - field: x-standard-reference.id
+      - field: id
         function: pattern
         functionOptions:
-          match: (^(TMF\d{3}|SCIM2|CAMARA|MEF|IETF|GSMA|3GPP|NONE)$)
+          match: >-
+            (^(?!TMF630$)(TMF\d{3}|SCIM2|CAMARA|(MEF|Mplify)\s?W?\d{2,3}(\.\d{1,2}){0,2}|GSMA|3GPP|NONE)$)
   info-x-standard-reference-version:
     description: >-
       Missing or wrong version format (SemVer): MAJOR.MINOR.PATCH or NONE on
@@ -310,6 +397,25 @@ rules:
             - DT Service
             - GHS
             - other
+  info-x-mira1-capability-deprecated:
+    description: >-
+      Mira 1 is deprecated. Please use Mira 2.  Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/mira-mapping
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    type: style
+    given: $.info
+    severity: error
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          properties:
+            x-mira-capability:
+              type: array
+              items:
+                type: string
+                pattern: ^(?!([mM][iI][rR][aA] 1))
   info-x-mira-capability:
     description: >-
       The field `x-mira-capability` should be present if `x-api-category` is not
@@ -346,11 +452,11 @@ rules:
               - x-mira-capability
   info-x-mira2-capability:
     description: >-
-      BLOCKING in Q1/2026: The field `x-mira-capability` should have values
-      starting with 'MIRA 2 /'. Info `x-mira-capability` SHOULD be defined as an
-      array of unique Strings, e.g. ["MIRA 2 / Product Domain / Product
-      Catalogue"] or ["MIRA 2 / Product Domain / Product Catalogue", "MIRA 2 /
-      Product Domain / Product Configuration Management"].  Please see
+      The field `x-mira-capability` should have values starting with 'MIRA 2 /'.
+      Info `x-mira-capability` SHOULD be defined as an array of unique Strings,
+      e.g. ["MIRA 2 / Product Domain / Product Catalogue"] or ["MIRA 2 / Product
+      Domain / Product Catalogue", "MIRA 2 / Product Domain / Product
+      Configuration Management"].  Please see
       https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/documentation
       and please see
       https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/mira-mapping
@@ -358,7 +464,7 @@ rules:
     recommended: true
     type: style
     given: $.info
-    severity: hint
+    severity: error
     then:
       function: schema
       functionOptions:
@@ -371,25 +477,6 @@ rules:
                 pattern: ^MIRA 2 \/
               minItems: 1
               uniqueItems: true
-  info-x-mira1-capability-deprecated:
-    description: >-
-      BLOCKING in Q1/2026: Mira 1 is deprecated. Please use Mira 2.  Please see
-      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/basics/mira-mapping
-    message: '{{description}} {{error}} {{path}} {{property}}'
-    recommended: true
-    type: style
-    given: $.info
-    severity: hint
-    then:
-      function: schema
-      functionOptions:
-        schema:
-          properties:
-            x-mira-capability:
-              type: array
-              items:
-                type: string
-                pattern: ^(?!([mM][iI][rR][aA] 1))
   info-x-api-category-why-other:
     description: >-
       Why are you using 'other' for 'info.x-api-category'? Please report to
@@ -406,44 +493,6 @@ rules:
         function: pattern
         functionOptions:
           notMatch: ^(o|O)(t|T)(h|H)(e|E)(r|R)$
-  info-x-api-category-not-mapi:
-    description: >-
-      BLOCKING in Q1/2026: x-api-category=M-API and info.contact.email not
-      matching. M-APIs have only two allowed emails. Either this is not an
-      official M-API or the email is wrong. Assign the API to the correct API
-      Category or use the right M-API email address. If you want to add a second
-      email, use info.contact.x-email.
-    message: '{{description}} {{error}} {{path}} {{property}}'
-    recommended: true
-    severity: warn
-    formats:
-      - oas2
-      - oas3
-    given: $.info
-    then:
-      function: schema
-      functionOptions:
-        schema:
-          if:
-            required:
-              - x-api-category
-            properties:
-              x-api-category:
-                const: M-API
-          then:
-            required:
-              - contact
-            properties:
-              contact:
-                type: object
-                required:
-                  - email
-                properties:
-                  email:
-                    type: string
-                    enum:
-                      - HAL.Team@t.ht.hr
-                      - Central_MAPI@telekom-digital.com
   externalDocs:
     description: >-
       externalDocs COULD be use for some external documentation. Provide a
@@ -478,6 +527,32 @@ rules:
       function: pattern
       functionOptions:
         match: ^#/
+  no-extensible-enum:
+    description: >-
+      The use of 'x-extensible-enum' is deprecated because you cannot properly
+      validate the data (PSA-ID 3.02-12/9.0). Use either a proper enumeration or
+      string with validation properties like pattern etc. Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/technical/value-lists
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.components.schemas..properties[?(@ && @['x-extensible-enum'])]
+      - >-
+        $.paths..parameters[?(@ && @.schema && @.schema['x-extensible-enum'] &&
+        @.schema.type)].schema
+      - >-
+        $.paths..parameters[?(@ && @.schema)]..properties[?(@ &&
+        @['x-extensible-enum'])]
+      - $.paths..responses..properties[?(@ && @['x-extensible-enum'])]
+      - $.paths..requestBody..properties[?(@ && @['x-extensible-enum'])]
+      - $.definitions..properties[?(@ && @['x-extensible-enum'])]
+      - $.paths..parameters[?(@ && @['x-extensible-enum'])]
+    then:
+      function: falsy
   path-keys-no-wildcard:
     description: Paths MUST NOT use wildcard character `*`.
     message: '{{description}} {{error}} {{path}} {{property}}'
@@ -565,23 +640,35 @@ rules:
         function: falsy
   request-method-post-oas3:
     description: >-
-      Operation request `post` MUST accept a payload and `application/json`.
-      Specifying the charset like "application/json;charset=UTF-8" is not
-      necessary! media type.
+      Operation request `post` MUST have a payload with `application/json` media
+      type. The content object must not be empty and must contain at least the
+      application/json media type.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
     severity: warn
     formats:
       - oas3
-    given: $.paths.*.post.requestBody.content.*~
+    given: $.paths.*.post
     then:
-      function: enumeration
-      functionOptions:
-        values:
-          - application/json
+      - field: requestBody
+        function: schema
+        functionOptions:
+          schema:
+            type: object
+            required:
+              - content
+            properties:
+              content:
+                type: object
+                minProperties: 1
+                required:
+                  - application/json
+                properties:
+                  application/json:
+                    type: object
   request-method-post-oas2:
     description: >-
-      Operation request `post` MUST accept a payload and `application/json`.
+      Operation request `post` MUST have a payload and `application/json`.
       Specifying the charset like "application/json;charset=UTF-8" is not
       necessary! media type.
     message: '{{description}} {{error}} {{path}} {{property}}'
@@ -683,7 +770,7 @@ rules:
       media type. Do not use `{}` for consumes, content or requestBody.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
-    severity: warn
+    severity: error
     formats:
       - oas2
       - oas3
@@ -710,6 +797,57 @@ rules:
       - $.paths.*.head.*[?(@.in ==='body')]
     then:
       - function: falsy
+  request-headers-date-format-OAS2:
+    description: >-
+      "Request parameters of operation should use for the headers ``Date`` &
+      ``If-Modified-Since`` (``If-Unmodified-Since``) the properties:
+      description, in, name, type & pattern with special RegEx (according to
+      RFC5322).  It is wrong to use format: date-time (that's RFC3339).  Please
+      see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/ 
+      RegEx for pattern must be ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+      (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+      (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3})
+      ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$"
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: hint
+    formats:
+      - oas2
+    given:
+      - >-
+        $.paths..parameters.[?(@ && @.in && @.in == 'header' &&
+        (@.name=='If-Modified-Since' || @.name=='If-Unmodified-Since'  ||
+        @.name=='Date') )].
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required:
+            - name
+            - in
+            - pattern
+          properties:
+            name:
+              type: string
+            in:
+              type: string
+              const: header
+            description:
+              type: string
+              minLength: 5
+            type:
+              type: string
+              const: string
+            pattern:
+              type: string
+              const: >-
+                ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
+                (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
+                (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
+                ([1-9]{1}\d{3})
+                ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$
   request-headers-date-format-OAS3:
     description: >-
       "Request parameters of operation should use for the headers ``Date`` &
@@ -729,8 +867,9 @@ rules:
       - oas3
     given:
       - >-
-        $.paths..parameters.[?(@.in == 'header' && (@.name=='If-Modified-Since'
-        || @.name=='If-Unmodified-Since'  || @.name=='Date') )].
+        $.paths..parameters[?(@ && @.in && @.in == 'header' && @.name &&
+        (@.name=='If-Modified-Since' || @.name=='If-Unmodified-Since' ||
+        @.name=='Date'))]
     then:
       function: schema
       functionOptions:
@@ -764,56 +903,6 @@ rules:
                     (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
                     ([1-9]{1}\d{3})
                     ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$
-  request-headers-date-format-OAS2:
-    description: >-
-      "Request parameters of operation should use for the headers ``Date`` &
-      ``If-Modified-Since`` (``If-Unmodified-Since``) the properties:
-      description, in, name, type & pattern with special RegEx (according to
-      RFC5322).  It is wrong to use format: date-time (that's RFC3339).  Please
-      see
-      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-headers/ 
-      RegEx for pattern must be ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
-      (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
-      (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3})
-      ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$"
-    message: '{{description}} {{error}} {{path}} {{property}}'
-    recommended: true
-    severity: hint
-    formats:
-      - oas2
-    given:
-      - >-
-        $.paths..parameters.[?(@.in == 'header' && (@.name=='If-Modified-Since'
-        || @.name=='If-Unmodified-Since'  || @.name=='Date') )].
-    then:
-      function: schema
-      functionOptions:
-        schema:
-          type: object
-          required:
-            - name
-            - in
-            - pattern
-          properties:
-            name:
-              type: string
-            in:
-              type: string
-              const: header
-            description:
-              type: string
-              minLength: 5
-            type:
-              type: string
-              const: string
-            pattern:
-              type: string
-              const: >-
-                ^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),
-                (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1})
-                (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
-                ([1-9]{1}\d{3})
-                ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$
   request-headers-X-Business-Context-OAS3:
     description: >-
       Operation should use X-Business-Context header with properties: name,
@@ -1042,7 +1131,7 @@ rules:
     description: Operation MUST have at least the `400` response.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
-    severity: warn
+    severity: error
     formats:
       - oas2
       - oas3
@@ -1057,7 +1146,7 @@ rules:
     description: Operation MUST have at least the `500` response.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
-    severity: warn
+    severity: error
     formats:
       - oas2
       - oas3
@@ -1074,7 +1163,7 @@ rules:
       operations.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
-    severity: warn
+    severity: error
     formats:
       - oas2
       - oas3
@@ -1117,7 +1206,7 @@ rules:
       mediatype in produces.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
-    severity: warn
+    severity: error
     formats:
       - oas2
       - oas3
@@ -1133,7 +1222,7 @@ rules:
       `{}` for content or schema.
     message: '{{description}} {{error}} {{path}} {{property}}'
     recommended: true
-    severity: warn
+    severity: error
     formats:
       - oas2
       - oas3
@@ -1316,6 +1405,25 @@ rules:
                       const: string
                     format:
                       type: string
+  response-status-no-XX:
+    description: >-
+      Response status codes MUST NOT use wildcard patterns like 2XX, 3XX, 4XX,
+      5XX or 'default'. Use specific HTTP status codes like 200, 201, 400, 404,
+      500, etc. Please see
+      https://docs.devops.telekom.de/docs/standards-and-security/api-guidelines/http-details/http-statuscode/
+    message: '{{description}} {{error}} {{path}} {{property}}'
+    recommended: true
+    severity: warn
+    resolved: false
+    formats:
+      - oas2
+      - oas3
+    given:
+      - $.paths.*.*.responses.*~
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: ^(1XX|2XX|3XX|4XX|5XX|default)$
   security-no-http-basic:
     description: Security definition MUST NOT use `basic` as type.
     message: '{{description}} {{error}} {{path}} {{property}}'
@@ -1486,4 +1594,4 @@ rules:
     then:
       function: pattern
       functionOptions:
-        notMatch: ^\${.*
+        notMatch: ^.*\${.*

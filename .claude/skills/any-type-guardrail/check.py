@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Scan an OpenAPI spec for "Any" type usage. Exit 1 if violations found."""
-import sys, yaml
+import sys
+try:
+    import yaml
+except ImportError:
+    sys.exit("pyyaml not installed. Run: pip install -r .claude/skills/any-type-guardrail/requirements.txt")
 
 SCHEMA_KEYS = {"schema", "items", "not", "additionalProperties"}
 SCHEMA_LISTS = {"allOf", "anyOf", "oneOf"}

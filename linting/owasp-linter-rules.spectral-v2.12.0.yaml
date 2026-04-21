@@ -1,7 +1,7 @@
 # (C) 2025 Deutsche Telekom IT GmbH
 # Author: G-API-Management (api@telekom.de)
-# Build API-Ruleset: 2.11.1  (raoul.piechatzek@telekom.de <raoul.piechatzek@telekom.de>) at 2025-12-09T06:43:47Z Contact api@telekom.de
-#  (Commit b40e6b06)
+# Build API-Ruleset: 2.12.0  (raoul.piechatzek@telekom.de <raoul.piechatzek@telekom.de>) at 2026-04-02T05:19:32Z Contact api@telekom.de
+#  (Commit 2b76c3ee)
 # Based on Config file: config-owasp-linter-rules.spectral.yaml
 # OWASP Config file
 # Comments about OWASP Config file:

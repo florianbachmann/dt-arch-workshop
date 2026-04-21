@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Gate commits on the skill rubric. Runs .claude/skills/skill-review/check.py
+# against any staged .claude/skills/*/SKILL.md. Aborts on failure.
+#
+# Enable once per clone: git config core.hooksPath hooks
+
+set -e
+
+skills=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^\.claude/skills/[^/]+/SKILL\.md$' || true)
+
+if [ -z "$skills" ]; then
+  exit 0
+fi
+
+fail=0
+while IFS= read -r f; do
+  echo "pre-commit: scoring $f"
+  if ! python3 .claude/skills/skill-review/check.py "$f"; then
+    fail=1
+  fi
+done <<< "$skills"
+
+if [ "$fail" -ne 0 ]; then
+  echo
+  echo "pre-commit: one or more SKILL.md files did not score 11/11 on the mechanical rubric."
+  echo "Fix or bypass with 'git commit --no-verify' (don't — CI will still reject)."
+  exit 1
+fi

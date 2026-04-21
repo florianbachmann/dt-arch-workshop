@@ -21,7 +21,7 @@ Keep the output — you'll compare it in Step 2.
 Run in your terminal:
 
 ```
-npx @stoplight/spectral-cli lint specs/tinas-addressbook.yaml --ruleset linting/gapi-linter-rules.spectral-v2.11.1.yaml
+npx @stoplight/spectral-cli lint specs/tinas-addressbook.yaml --ruleset linting/gapi-linter-rules.spectral-v2.12.0.yaml
 ```
 
 Then back in Claude Code:
@@ -32,15 +32,20 @@ Here is Spectral's output for the same spec:
 
 Compare these findings against your Step 1 review. What did Spectral catch that you
 missed, what did you catch that Spectral missed, and why? For each Spectral rule that
-fired, read its source in linting/gapi-linter-rules.spectral-v2.11.1.yaml — does the
+fired, read its source in linting/gapi-linter-rules.spectral-v2.12.0.yaml — does the
 rule's *description* match what its *given/then* actually checks?
 ```
 
 ## Step 3 — Stretch (if time)
 
 - Repeat Steps 1–2 on `specs/petstore.yaml`.
-- Swap the ruleset: `--ruleset linting/owasp-linter-rules.spectral-v2.11.1.yaml`.
+- Swap the ruleset: `--ruleset linting/owasp-linter-rules.spectral-v2.12.0.yaml`.
 - Ask Claude: `Generate a mermaid diagram comparing the current tinas-addressbook structure vs a fully guideline-compliant version.`
+- **Find the internal DT contradiction.** Read `guidelines/error-message/error-message.md` — it says the Error `type` property SHOULD use `format: uri`. Now search the v2.12.0 gapi ruleset for `format-uri-reference-preferred` — it says use `format: uri-reference`. Guideline prose vs ruleset **disagree**. Ask Claude which wins, per this repo's house rule. (Answer: the ruleset — see `CLAUDE.md`.)
+
+## Note on the Spectral/Claude gap (v2.12.0)
+
+The gapi ruleset grew four rules between v2.11.1 and v2.12.0: `no-empty-or-incomplete-schemas`, `info-x-standard-reference`, `format-uri-reference-preferred`, `no-extensible-enum`. Some drift items Claude used to find alone are now caught by Spectral. The remaining gap — version-vs-URL mismatches, placeholder strings, cross-schema ID-type inconsistencies, broken markup in descriptions — still requires Claude. The workshop's thesis ("Spectral and Claude are complementary, not redundant") is intact; the surface area has shifted.
 
 ---
 
