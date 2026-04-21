@@ -1,0 +1,65 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  skills:
+    name: Skills pass rubric
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Score every .claude/skills/*/SKILL.md (must be 11/11)
+        run: |
+          set -e
+          fail=0
+          for f in .claude/skills/*/SKILL.md; do
+            echo "::group::$f"
+            python3 .claude/skills/skill-review/check.py "$f" || fail=1
+            echo "::endgroup::"
+          done
+          exit $fail
+
+  specs-clean:
+    name: Clean specs stay clean
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pyyaml
+        run: pip install -r .claude/skills/any-type-guardrail/requirements.txt
+      - name: any-type-guardrail on clean reference (v4.1.0) — must be clean
+        run: python3 .claude/skills/any-type-guardrail/check.py specs/tinas-addressbook-v4.1.0.yaml
+      - name: any-type-guardrail on petstore.yaml — must be clean
+        run: python3 .claude/skills/any-type-guardrail/check.py specs/petstore.yaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Spectral on clean reference (v4.1.0) — 0 errors
+        run: npx --yes @stoplight/spectral-cli@6.15.1 lint specs/tinas-addressbook-v4.1.0.yaml --ruleset linting/gapi-linter-rules.spectral-v2.12.0.yaml --fail-severity=error
+
+  seeded-specs-stay-broken:
+    name: Seeded broken specs stay broken
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pyyaml
+        run: pip install -r .claude/skills/any-type-guardrail/requirements.txt
+      - name: any-type-guardrail on incoming.yaml MUST fail (seeded for Lab 3)
+        run: |
+          if python3 .claude/skills/any-type-guardrail/check.py specs/incoming.yaml; then
+            echo "::error::specs/incoming.yaml was expected to contain seeded any-type violations but check.py exited 0. Someone cleaned the spec — Lab 3 pedagogy broken."
+            exit 1
+          else
+            echo "OK: incoming.yaml still has its seeded violations."
+          fi

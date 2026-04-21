@@ -1,0 +1,844 @@
+openapi: "3.0.3"
+info:
+  title: "Tinas addressbook API (OAS example only)"
+  description: "API to manage contact information in the address book belonging to\
+    \ Tina's squad. There is only one address book instance. It is not possible to\
+    \ create further address books. The API allows to add, delete and update contact\
+    \ information. <p>Please note that Tardis will only display the first 370 characters\
+    \ of the API description in the API portal. So make sure that all relevant information\
+    \ is contained in this bit. The API description can be longer - but it is only\
+    \ visible if you view the API spec in the Swagger Editor.</p><p><strong>This\
+    \ is only an example API for API specifications. The API is not implemented.</strong></p>"
+  contact:
+    name: "DTT - TAS - TinaSquad"
+    email: "FMB_TinaSquad@telekom.de"
+    url: "https://mywiki.confluence.telekom.de/pages/viewpage.action?pageId=1514280461"
+  version: "4.0.0"
+  x-api-category: "G-API"
+  # x-api-category: "DT Technik" # only for DT Technik 
+  # x-dtt-service-domain: "Overarching" # only for DT Technik
+  x-standard-reference:
+    id: TMF629
+    version: 2.1.0
+    url: https://www.tmforum.org/resources/specification/tmf629-customer-management-api-user-guide-v4-0-0/
+  x-mira-capability: ["MIRA 2 / Customer and Experience Management / Customer Information Management / Collect and Qualify Customer Information"]
+  x-segment: [B2B, B2C]
+externalDocs:
+  description: "Find more information about the API here (external docs)"
+  url: "https://mywiki.confluence.telekom.de/pages/viewpage.action?pageId=1514280461"
+servers:
+  - url: "https://{stargate}/t-as/tinas-addressbook-example/v4"
+    x-internal: true
+    description: staging 
+    variables:
+      stargate:
+        # note! no enum here means it is an open value
+        default: demo
+        description: this value is assigned by the service provider, in this example `gigantic-server.com`
+security:
+- oAuth2ClientCredentials:
+  - "read:contacts"
+  - "write:contacts"
+  - "admin"
+tags:
+  - name: "Contact"
+    description: "Functions around contacts in the Tina's address book"
+  - name: "contactFromName"
+    description: "Get contacts from address book"
+  - name: "createContact"
+    description: "Creates an address book contact"
+  - name: "deleteContact"
+    description: "Deletes contact from addr book"
+  - name: "getContactFromContactId"
+    description: "Returns Contact"
+paths:
+  /contact:
+    get:
+      operationId: "contactFromName"
+      summary: "Get contacts from address book"
+      externalDocs:
+        description: "Link to more info"
+        url: "https://mywiki.confluence.telekom.de/pages/viewpage.action?pageId=1514280461"
+      security:
+      - oAuth2ClientCredentials:
+        - "read:contacts"
+      description: "Return every contact in the address book! Possible filters are\
+        \ first name, last name or phone number."
+      tags:
+      - "Contact"
+      parameters:
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/sort"
+        - $ref: "#/components/parameters/X-Business-Context"
+        - $ref: "#/components/parameters/If-Modified-Since"
+        - name: "firstname"
+          in: "query"
+          description: "firstname"
+          required: false
+          schema:
+            type: "string"
+            maxLength: 30
+            pattern: '^[A-Z]'
+          example: "Rainer"
+        - name: "surname"
+          in: "query"
+          description: "surname"
+          required: false
+          schema:
+            type: "string"
+            maxLength: 30
+            pattern: '^[a-zA-Z]'
+          example: "Zufall"
+        - name: "phone"
+          in: "query"
+          description: "phone number"
+          required: false
+          schema:
+            type: "string"
+            maxLength: 30
+            pattern: '^\+([1-9]\d{0,2})-([1-9]\d*)-([1-9]\d*)(?:-?(\d+))?$'
+          example: "+49-15-1234567"
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+            X-Result-Count:
+              $ref: "#/components/headers/X-Result-Count"
+            X-Total-Count: # only Offset Based Pagination 
+              $ref: "#/components/headers/X-Total-Count"
+            Expires: # just for demo
+              $ref: "#/components/headers/Expires"
+            Last-Modified: # just for demo
+              $ref: "#/components/headers/Last-Modified"
+            Date:  # just for demo
+              $ref: "#/components/headers/Date"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactResponse"
+        "400":
+          description: "Bad Request"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+          content:
+            application/problem+json:
+              example:
+                type: "https://api.telekom.de/contacts/v1/error/4709"
+                title: "Error: bad request - see 4709"
+                status: 400
+                detail: "The error is: malformed request syntax"
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "429":
+          $ref: "#/components/responses/429TooManyRequests"
+        "500":
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+          description: "internal server error"
+          content:
+            application/problem+json:
+              example:
+                type: "https://api.telekom.de/contacts/v1/error/4711"
+                title: "Error: internal server error - see 4711"
+                status: 500
+                detail: "The error is: stackoverflow at server server"
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: "createContact"
+      summary: "Creates an address book contact"
+      security:
+      - oAuth2ClientCredentials:
+        - "write:contacts"
+      description: "Creates an contact entry in the address book with all given attributes. "
+      tags:
+      - "Contact"
+      parameters:
+        - $ref: "#/components/parameters/X-Business-Context"
+      requestBody:
+        description: "Creates a new address"
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostContact"
+      responses:
+        "201":
+          description: "Success"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+        "400":
+          description: "Bad Request"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+          content:
+            application/problem+json:
+              example:
+                type: "https://api.telekom.de/contacts/v1/error/4709"
+                title: "Error: bad request - see 4709"
+                status: 400
+                detail: "The error is: malformed request syntax"
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "409":
+          $ref: "#/components/responses/409Conflict"
+        "415":
+          $ref: "#/components/responses/415WrongMediatype"
+        "500":
+          description: "internal server error"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+          content:
+            application/problem+json:
+              example:
+                type: "https://api.telekom.de/contacts/v1/error/4711"
+                title: "Error: internal server error - see 4711"
+                status: 500
+                detail: "The error is: stackoverflow at server server"
+              schema:
+                $ref: "#/components/schemas/Error"
+  /contact/{contactId}:
+    get:
+      operationId: "getContactFromContactId"
+      summary: "Returns Contact"
+      security:
+      - oAuth2ClientCredentials:
+        - "read:contacts"
+      description: "Retrieves the contact information for a contact who is identified\
+        \ by his contactId"
+      tags:
+      - "Contact"
+      parameters:
+        - $ref: "#/components/parameters/X-Business-Context"
+        - name: "contactId"
+          in: "path"
+          description: "contactId"
+          required: true
+          schema:
+            type: "string"
+            format: uuid
+            maxLength: 36
+      responses:
+        "200":
+          description: "Success"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactResponse"
+        "400":
+          description: "Bad Request"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+          content:
+            application/problem+json:
+              example:
+                type: "https://api.telekom.de/contacts/v1/error/4709"
+                title: "Error: bad request - see 4709"
+                status: 400
+                detail: "The error is: malformed request syntax"
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "404":
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+          description: "Not Found"
+        "500":
+          description: "internal server error"
+          headers:
+            X-Business-Context:
+              $ref: "#/components/headers/X-Business-Context"
+          content:
+            application/problem+json:
+              example:
+                type: "https://api.telekom.de/contacts/v1/error/4711"
+                title: "Error: internal server error - see 4711"
+                status: 500
+                detail: "The error is: stackoverflow at server server"
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: "deleteContact"
+      summary: "Deletes contact from addr book"
+      security:
+      - oAuth2ClientCredentials:
+        - "admin"
+      description: "Deletes the contact details from the address book using the contact\
+        \ ID as key."
+      tags:
+      - "Contact"
+      parameters:
+        - $ref: "#/components/parameters/X-Business-Context"
+        - name: "contactId"
+          in: "path"
+          description: "Contact ID"
+          required: true
+          schema:
+            type: "string"
+            format: uuid
+            maxLength: 36
+      responses:
+        "204":
+          $ref: "#/components/responses/204Nocontent"
+        "400":
+          $ref: "#/components/responses/400BadRequest"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "404":
+          $ref: "#/components/responses/404NotFound"
+        "500":
+          $ref: "#/components/responses/500InternalServerError"
+
+components:
+  headers: # for the responses only
+    RateLimit-Limit:
+      description: The number of allowed requests in the current period.
+      schema:
+        oneOf:
+          -  type: integer # Throttling informations; Use in throttled responses
+             format: int32
+             maximum: 1000
+             minimum: 0
+             example: 100
+          - type: string # Use with multiple windows; Throttling window specified via parameter; Dynamic limits for pushing back and slowing down; Dynamic limits for pushing back with Retry-After and slow down
+            maxLength: 256
+            pattern: '^[0-9]+(, [0-9]+(;w=[0-9]+)?(;burst=[0-9]+)?(;comment="[^"]*")?)+$' # Alternative: '^[0-9]+(, [0-9]+(;w=[0-9]+)?(;burst=[0-9]+)?(;comment="[^"]*")?)*$', dann kann man sich oneOf und integer sparen...
+      examples:
+        simpleInteger:
+          summary: Example with integer
+          value: 120  # Example for number of retry limit
+        singleWindows:
+          summary: "Use with single windows"
+          value: 15, 100;w=60
+        multipleWindows:
+          summary: "Use with multiple windows"
+          value: 5000, 1000;w=3600, 5000;w=86400
+        multipleWindowsWithBurst:
+          summary: "Use with multiple windows and burst"
+          value: 10, 10;w=1;burst=1000, 1000;w=3600
+        multipleWindowsWithBurstAndComments:
+          summary: "Use with multiple windows, burst and comments"
+          value: 100, 100;w=60;burst=1000;comment="sliding window", 5000;w=3600;burst=0;comment="fixed window"
+    
+    RateLimit-Remaining:
+      description: The number of remaining requests in the current period.
+      schema:
+        type: integer
+        format: int32
+        maximum: 1000
+        minimum: 0
+        example: 750
+    RateLimit-Reset:
+      description: The time at which the current rate limit window resets in UTC epoch seconds.
+      schema:
+        type: integer
+        format: int64
+        maximum: 1633036800
+        minimum: 0
+        example: 1633036800
+    Retry-After:
+      description: field to indicate how long the user agent ought to wait before making a follow-up request. Either HTTP-date (according to RFC5322) or delay-seconds.
+      schema:
+        oneOf:
+          - type: integer
+            format: int64
+            maximum: 1633036800
+            minimum: 0
+            example: 1633036800
+          - type: string 
+            maxLength: 29
+            pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3}) ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$'
+      examples:
+        delay-seconds:
+          summary: Example with delay in seconds
+          value: 120  # Example for delay in seconds
+        http-date:
+          summary: Example with HTTP-date
+          value: 'Wed, 21 Oct 2021 07:28:00 GMT'  # Example for HTTP-date
+    X-Business-Context:
+      description: "The X-Business-Context is a general classification for a larger number of requests (types) usually set by the originating consumer and SHOULD be used in a case of tracing."
+      required: true
+      schema:
+        type: string
+        format: uuid
+        maxLength: 36
+    X-Result-Count:
+      description:
+        "Actual number of items returned in the response body.\
+          \ The header field contains Technical-Data."
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 1000000
+    X-Total-Count: # only Offset Based Pagination 
+      description:
+        "Total number of items matching criteria. The header field\
+          \ contains Technical-Data."
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 1000000
+    Expires: # nicht erlaubt im request, nur im response
+      description: "The `Expires` response header field gives the date/time after which the response is considered stale."
+      schema:
+        type: string
+        maxLength: 29
+        pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3}) ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$'
+      example:
+        "Thu, 01 Dec 1994 16:00:00 GMT"
+    Last-Modified: # nicht erlaubt im request, nur im response
+      description: "The `Last-Modified` header field in a response provides a timestamp indicating the date and time at which the origin server believes the selected representation was last modified, as determined at the conclusion of handling the request."
+      schema:
+        type: string
+        maxLength: 29
+        pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3}) ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$'
+      example:
+        "Thu, 01 Dec 1994 16:00:00 GMT"
+    Date:
+      description: "The ``Date`` header field represents the date and time at which the message was originated, having the same semantics as the Origination Date Field (orig-date) defined in Section 3.6.1 of [RFC5322]."
+      schema:
+        type: string
+        maxLength: 29
+        pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3}) ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$'
+      example:
+        "Thu, 01 Dec 1994 16:00:00 GMT"
+
+  parameters:
+    If-Modified-Since:
+      name: If-Modified-Since
+      description: "The ``If-Modified-Since`` header field makes a GET or HEAD request method conditional on the selected representation's modification date being more recent than the date provided in the field value."
+      in: header
+      schema:
+        type: string
+        maxLength: 29
+        pattern: '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (0[1-9]{1}|[1-2]{1}\d{1}|3[0-1]{1}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ([1-9]{1}\d{3}) ((0|1)\d{1}|2[0-3]{1}):([0-5]{1}\d{1}):([0-5]{1}\d{1}) GMT$'
+      example:
+        "Tue, 15 Nov 1994 08:12:31 GMT"
+    X-Business-Context:
+      name: X-Business-Context
+      description: "The X-Business-Context is a general classification for a larger number of requests (types) usually set by the originating consumer and SHOULD be used in a case of tracing."
+      in: header
+      required: true
+      schema:
+        type: string
+        maxLength: 36
+        format: uuid # not mandatory but recommended
+    limit:
+      name: "limit"
+      description: "page size requested by the consumer; must not be larger than the maximal page size"
+      in: "query"
+      required: false
+      schema:
+        type: integer
+        format: int32
+        maximum: 1000000
+        minimum: 0
+    sort:
+      name: "sort"
+      in: "query"
+      required: false
+      description: "Comma-separated list of fields to sort by. Prefix with + (ascending, default) or - (descending), e.g. `sort=+surname,-firstname`. Supported fields: surname, firstname, city. Default sort: +surname."
+      schema:
+        type: string
+        maxLength: 36
+        pattern: '^[+-]?[a-z]+(,[+-]?[a-z]+)*$'
+        default: "+surname"
+    offset:
+      name: "offset"
+      in: "query"
+      required: false
+      description: "0-based number of the first returned object in the found list"
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 1000000
+        default: 0
+
+  responses:
+    "204Nocontent":
+      description: "No content"
+      headers:
+        RateLimit-Limit:
+          $ref: "#/components/headers/RateLimit-Limit"
+        RateLimit-Reset:
+          $ref: "#/components/headers/RateLimit-Reset"
+        RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimit-Remaining"
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+    "400BadRequest":
+      description: "Bad Request"
+      headers:
+        RateLimit-Limit:
+          $ref: "#/components/headers/RateLimit-Limit"
+        RateLimit-Reset:
+          $ref: "#/components/headers/RateLimit-Reset"
+        RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimit-Remaining"
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "401Unauthorized":
+      description: "Unauthorized"
+      headers:
+        RateLimit-Limit:
+          $ref: "#/components/headers/RateLimit-Limit"
+        RateLimit-Reset:
+          $ref: "#/components/headers/RateLimit-Reset"
+        RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimit-Remaining"
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+    "404NotFound":
+      description: "Not Found"
+      headers:
+        RateLimit-Limit:
+          $ref: "#/components/headers/RateLimit-Limit"
+        RateLimit-Reset:
+          $ref: "#/components/headers/RateLimit-Reset"
+        RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimit-Remaining"
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+    "409Conflict":
+      description: "Conflict"
+      headers:
+        RateLimit-Limit:
+          $ref: "#/components/headers/RateLimit-Limit"
+        RateLimit-Reset:
+          $ref: "#/components/headers/RateLimit-Reset"
+        RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimit-Remaining"
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "415WrongMediatype":
+      description: "Wrong media type"
+      headers:
+        RateLimit-Limit:
+          $ref: "#/components/headers/RateLimit-Limit"
+        RateLimit-Reset:
+          $ref: "#/components/headers/RateLimit-Reset"
+        RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimit-Remaining"
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+    "429TooManyRequests":
+      description: "Too Many Requests"
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/Retry-After"
+        RateLimit-Limit:
+          $ref: "#/components/headers/RateLimit-Limit"
+        RateLimit-Reset:
+          $ref: "#/components/headers/RateLimit-Reset"
+        RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimit-Remaining"
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+    "500InternalServerError":
+      description: "Internal Server Error"
+      headers:
+        X-Business-Context:
+          $ref: "#/components/headers/X-Business-Context"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Paging:
+      description: "Pagination information"
+      type: "object"
+      externalDocs:
+        description: "Link to GAPI offset based paging"
+        url: "https://developer.telekom.de/docs/src/api_standards_conventions/7_technical/pagination/#offset-based-paging"
+      required:
+        - total
+        - page
+        - last_page
+      properties:
+        total:
+          description: "integer with the total count of results in the set."
+          type: "integer"
+          format: int32
+          maximum: 1000000
+          minimum: 0
+          example: 5
+        page:
+          description: "the index of the current page of results. (important, the\
+            \ page number starts from 1, not from 0"
+          type: "integer"
+          format: int32
+          maximum: 1000000
+          minimum: 0
+          example: 51
+        last_page:
+          description: "the index of the last page of results"
+          type: "integer"
+          format: int32
+          maximum: 1000000
+          minimum: 0
+          example: 5
+    _links:
+      type: "object"
+      required:
+        - first
+        - last
+        - self
+      properties:
+        first:
+          type: "string"
+          description: "first basepath for requested pagination"
+          maxLength: 256
+          format: uri-reference
+          #example: "/contact?q=<criteria>&offset=10&limit=10"
+        self:
+          type: "string"
+          maxLength: 256
+          description: "self basepath for requested pagination"
+          format: uri-reference
+          #example: "/contact?q=<criteria>&offset=0&limit=10"
+        next:
+          type: "string"
+          maxLength: 256
+          description: "next basepath for requested pagination. Only be shown, when\
+            \ there is a next link"
+          format: uri-reference
+          #example: "/contact?q=<criteria>&offset=20&limit=10"
+        prev:
+          type: "string"
+          maxLength: 256
+          description: "first basepath for requested pagination. Only be shown when\
+            \ there is a prev link"
+          format: uri-reference
+          #example: "/contact?q=<criteria>&offset=0&limit=10"
+        last:
+          type: "string"
+          maxLength: 256
+          description: "last basepath for requested pagination"
+          format: uri-reference
+          #example: "contact?q=<criteria>&offset=40&limit=10"
+    Contact:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: uuid
+          maxLength: 36
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        firstname:
+          type: "string"
+          maxLength: 30
+          pattern: '^[A-Z]'
+          example: "Rainer"
+        surname:
+          type: "string"
+          maxLength: 30
+          pattern: '^[a-zA-Z]'
+          example: "Zufall"
+        phone:
+          type: "string"
+          maxLength: 30
+          pattern: '^\+([1-9]\d{0,2})-([1-9]\d*)-([1-9]\d*)(?:-?(\d+))?$'
+          example: "+49-15-1234567"
+        street:
+          type: "string"
+          maxLength: 30
+          pattern: '^([\w\d]+)((?:([\s]{0,1}-[\s]{0,1}|\s)([\w\d])+){0,1})+$' #Must not have special characters except a dash sign; Must not start with a dash sign or white space; Must not end with a dash sign or white space; Must not have a dash sign or white space in sequence
+          example: "Deutsche-Telekom-Allee"
+        number:
+          type: integer
+          format: int32
+          maximum: 1000000
+          minimum: 0
+          example: 7
+        postal:
+          type: "string"
+          minLength: 5
+          maxLength: 5
+          pattern: '^[0-9]{5}$'
+          example: "64295"
+        city:
+          type: "string"
+          maxLength: 30
+          pattern: '^[A-Z]+'
+          example: "Darmstadt"
+    ContactResponse:
+      description: "The result response contain items of yourResource and pagination\
+        \ information"
+      type: "object"
+      properties:
+        contacts:
+          type: "array"
+          maxItems: 4711
+          items:
+            $ref: "#/components/schemas/Contact"
+        paging:
+          $ref: "#/components/schemas/Paging"
+        _links:
+          $ref: "#/components/schemas/_links"
+    PostContact:
+      type: "object"
+      description: "use the PostContact object when you want to create a new contact\
+        \ in the address book"
+      properties:
+        firstname:
+          type: "string"
+          maxLength: 30
+          pattern: '^[A-Z]'
+          example: "Rainer"
+        surname:
+          type: "string"
+          maxLength: 30
+          pattern: '^[a-zA-Z]'
+          example: "Zufall"
+        phone:
+          type: "string"
+          maxLength: 30
+          pattern: '^\+([1-9]\d{0,2})-([1-9]\d*)-([1-9]\d*)(?:-?(\d+))?$'
+          example: "+49-15-1234567"
+        street:
+          type: "string"
+          maxLength: 30
+          pattern: '^([\w\d]+)((?:([\s]{0,1}-[\s]{0,1}|\s)([\w\d])+){0,1})+$' #Must not have special characters except a dash sign; Must not start with a dash sign or white space; Must not end with a dash sign or white space; Must not have a dash sign or white space in sequence
+          example: "Deutsche-Telekom-Allee"
+        number:
+          type: integer
+          format: int32
+          maximum: 1000000
+          minimum: 0
+          example: 7
+        postal:
+          type: "string"
+          minLength: 5
+          maxLength: 5
+          pattern: '^[0-9]{5}$'
+          example: "64295"
+        city:
+          type: "string"
+          maxLength: 30
+          pattern: '^[A-Z]+'
+          example: "Darmstadt"
+    Error:
+      type: "object"
+      title: "Error"
+      description: "Error Details according to RFC9457. Used when an API throws an Error, ..."
+      properties:
+        type:
+          type: "string"
+          format: uri-reference
+          pattern: "^https:\\/\\/api\\.telekom\\.de\\/[\\S]+\\/v[\\d]+\\/error\\/[\\d]+$"
+          maxLength: 256
+          description: "A URI reference [RFC3986] that identifies the problem type.\
+            \ Consumers MUST use the type string as the primary identifier for the\
+            \ problem type. G-API extension of RFC9457: `about:blank` MUST NOT be used."
+        title:
+          type: "string"
+          maxLength: 256
+          description: "A short, human-readable summary of the error"
+        status:
+          type: "integer"
+          format: int32
+          maximum: 599
+          minimum: 100
+          description: "The HTTP status code ([RFC7231], Section 6) generated by the origin server for this occurrence of the problem."
+        detail:
+          type: "string"
+          maxLength: 256
+          description: "A human-readable explanation specific to this occurrence of the problem."
+        instance:
+          type: "string"
+          maxLength: 512
+          description: "A URI reference that identifies the ..."
+          format: uri-reference
+      required:
+      - "type"
+      - "title"
+  securitySchemes:
+    oAuth2ClientCredentials:
+      type: "oauth2"
+      description: "See http://developers.gettyimages.com/api/docs/v3/oauth2.html. declare support for RFC8725"
+      flows:
+        clientCredentials:
+          tokenUrl: "https://get.iris.token.url.from.mission.control.com"
+          refreshUrl: https://example.com/oauth/refresh
+          scopes:
+            read:contacts: "permission to read contact information from the address\
+              \ book"
+            write:contacts: "permission to add/update conact information to the address\
+              \ book"
+            admin: "permisison to read/write/update/delete all resources exposed by\
+              \ API"

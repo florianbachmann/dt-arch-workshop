@@ -6,16 +6,26 @@
 
 ## Part A — Build the loop (~30 min)
 
-A new spec has arrived at the ARB: `specs/incoming.yaml`. In Claude Code:
+A new spec has arrived at the ARB: `specs/incoming.yaml`. First, get the headline in the terminal:
+
+```
+bash scripts/lint-summary.sh specs/incoming.yaml gapi
+```
+
+Then in Claude Code:
 
 ```
 A new API spec has arrived for review: specs/incoming.yaml.
 
 1. Run the any-type-guardrail skill (and my Lab 2 skill: .claude/skills/<your-name>/) against it.
-2. Summarise the findings as a reviewer would read them — severity, what's blocking, what's a nit.
-3. I (the human) will tell you the decision: accept-with-waiver OR require-fix.
-4. Draft an ADR in adr/ using adr/TEMPLATE.md that records the decision, the findings,
+2. Cross-reference with the Spectral summary I pasted below.
+3. Summarise the findings as a reviewer would read them — severity, what's blocking, what's a nit.
+4. I (the human) will tell you the decision: accept-with-waiver OR require-fix.
+5. Draft an ADR in adr/ using adr/TEMPLATE.md that records the decision, the findings,
    and the rationale. Name it adr/<date>-incoming-notification-prefs.md.
+
+Spectral summary:
+<paste the output from scripts/lint-summary.sh here>
 ```
 
 Make the decision yourself (you're the reviewer). Iterate on the ADR until it's something you'd actually file.
